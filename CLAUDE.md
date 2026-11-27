@@ -100,6 +100,10 @@ For each phase: state the objective → list the affected modules and tables →
 - `schema-reviewer`: read-only review of migrations, models and queries (normalization, FKs, indexes, N+1)
 - `contract-auditor`: read-only check that the Laravel routes and resources, `docs/api/` and the frontend types agree
 
+## Skills (`.claude/skills/`)
+
+- `conventional-commit`: every commit uses Conventional Commits (`type(scope): subject`), one commit per logical change
+
 ## Commands
 
 | Where | Command | What |
