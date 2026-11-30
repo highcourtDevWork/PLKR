@@ -110,6 +110,19 @@ it('shows the full tree with nested subtopics and progress in a few queries', fu
     expect($queries)->toBeLessThanOrEqual(4);
 });
 
+it('shows a path with an empty module', function () {
+    $path = LearningPath::factory()->for($this->user)->create();
+    Module::factory()->for($path)->create(['title' => 'Nothing here yet']);
+    $filled = Module::factory()->for($path)->create(['position' => 1]);
+    Topic::factory()->for($filled)->create();
+
+    $this->getJson("/api/v1/learning-paths/{$path->id}")
+        ->assertOk()
+        ->assertJsonPath('data.modules.0.title', 'Nothing here yet')
+        ->assertJsonCount(0, 'data.modules.0.topics')
+        ->assertJsonCount(1, 'data.modules.1.topics');
+});
+
 it('shows system paths read-only and hides other users paths', function () {
     $system = LearningPath::factory()->system()->create();
     $foreign = LearningPath::factory()->create();
