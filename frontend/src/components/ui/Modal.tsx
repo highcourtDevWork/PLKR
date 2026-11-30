@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Button } from './Button'
 
 interface ModalProps {
@@ -28,7 +29,9 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
 
   if (!open) return null
 
-  return (
+  // Rendered into <body>: an ancestor with a transform, filter or backdrop-filter (like the blurred topbar)
+  // would otherwise become the containing block of `fixed` and trap the modal inside it.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
       <div className="fixed inset-0 bg-slate-900/60" onClick={onClose} aria-hidden="true" />
       <div
@@ -43,7 +46,8 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
         </h2>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

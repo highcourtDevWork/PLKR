@@ -214,6 +214,8 @@ describe('Global search', () => {
     await screen.findByText('No notes yet')
     await user.keyboard('{Control>}k{/Control}')
     const box = await screen.findByRole('combobox', { name: 'Search notes, questions and topics' })
+    // rendered outside the blurred topbar, which would otherwise trap the fixed-position dialog
+    expect(screen.getByRole('dialog', { name: 'Search' }).closest('header')).toBeNull()
     await user.type(box, 'eager')
 
     expect(await screen.findByRole('option', { name: /Eager loading in depth/ })).toBeInTheDocument()
