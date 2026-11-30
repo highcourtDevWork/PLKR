@@ -9,6 +9,8 @@ import { useNotes } from '@/features/notes/hooks/useNotes'
 import { QuestionList } from '@/features/questions/components/QuestionList'
 import { useQuestions } from '@/features/questions/hooks/useQuestions'
 import { useStartAttempt } from '@/features/quizzes/hooks/useQuizzes'
+import { FlashcardList } from '@/features/revision/components/FlashcardList'
+import { useFlashcards } from '@/features/revision/hooks/useRevision'
 import { toApiError } from '@/lib/errors'
 import { LevelBadge, StatusDot } from '../components/badges'
 import { ResourceFormModal, TopicFormModal } from '../components/forms'
@@ -20,7 +22,7 @@ const TABS = [
   { key: 'overview', label: 'Overview' },
   { key: 'notes', label: 'Notes' },
   { key: 'resources', label: 'Resources' },
-  { key: 'flashcards', label: 'Flashcards', soon: true },
+  { key: 'flashcards', label: 'Flashcards' },
   { key: 'questions', label: 'Questions' },
 ] as const
 
@@ -176,6 +178,43 @@ function Questions({ topicId }: { topicId: number }) {
   )
 }
 
+/** Own and built-in flashcards on this topic (newest first, one page). */
+function Flashcards({ topicId }: { topicId: number }) {
+  const navigate = useNavigate()
+  const { data, isPending, isError, error, refetch } = useFlashcards({ topic_id: topicId })
+  const newCard = () => navigate(`/flashcards/new?topic_id=${topicId}`)
+
+  if (isPending) return <div className="h-24 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" aria-busy="true" />
+  if (isError) return <ErrorState message={error.message} onRetry={() => void refetch()} />
+
+  if (data.data.length === 0) {
+    return (
+      <EmptyState
+        title="No flashcards on this topic yet"
+        description="Write cards for the facts you want to remember. They're scheduled for spaced repetition."
+        action={<Button onClick={newCard}>Write a flashcard</Button>}
+      />
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <FlashcardList cards={data.data} showTopic={false} />
+      <div className="flex flex-wrap items-center gap-4">
+        <Button onClick={() => navigate(`/review?topic_id=${topicId}`)}>Review this topic</Button>
+        <Button variant="secondary" onClick={newCard}>
+          + New flashcard
+        </Button>
+        {data.meta.total > data.data.length && (
+          <span className="text-sm text-slate-500">
+            Showing the {data.data.length} newest of {data.meta.total} cards.
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function Resources({ topicId }: { topicId: number }) {
   const { data: resources, isPending, isError, error, refetch } = useResources(topicId)
   const remove = useDeleteResource()
@@ -241,7 +280,7 @@ export default function TopicPage() {
   const { data: topic, isPending, isError, error, refetch } = useTopic(topicId)
   const [params, setParams] = useSearchParams()
   const tabParam = params.get('tab')
-  const tab = tabParam === 'resources' || tabParam === 'notes' || tabParam === 'questions' ? tabParam : 'overview'
+  const tab = tabParam === 'resources' || tabParam === 'notes' || tabParam === 'questions' || tabParam === 'flashcards' ? tabParam : 'overview'
   const [editing, setEditing] = useState(false)
 
   if (isPending) {
@@ -285,33 +324,39 @@ export default function TopicPage() {
           <LevelBadge level={topic.level} />
           {topic.is_system && <Badge>Built-in</Badge>}
         </div>
-        <StatusControl topic={topic} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to={`/review?topic_id=${topic.id}`}
+            className="rounded-md px-3 py-1.5 text-sm font-medium text-indigo-600 ring-1 ring-indigo-200 hover:bg-indigo-50 dark:text-indigo-400 dark:ring-indigo-900 dark:hover:bg-indigo-950"
+          >
+            Review this topic
+          </Link>
+          <StatusControl topic={topic} />
+        </div>
       </header>
 
       <div className="border-b border-slate-200 dark:border-slate-800" role="tablist" aria-label="Topic sections">
         <div className="-mb-px flex gap-6 overflow-x-auto">
           {TABS.map((t) => {
             const active = tab === t.key
-            const soon = 'soon' in t && t.soon
             return (
               <button
                 key={t.key}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                disabled={soon}
                 onClick={() => setParams(t.key === 'overview' ? {} : { tab: t.key }, { replace: true })}
                 className={`border-b-2 pb-3 text-sm font-medium whitespace-nowrap ${
                   active
                     ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                    : 'border-transparent text-slate-500 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-slate-500 dark:hover:text-slate-100'
+                    : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
-                title={soon ? 'Coming soon' : undefined}
               >
                 {t.label}
                 {t.key === 'resources' && topic.resources_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.resources_count}</span>}
                 {t.key === 'notes' && topic.notes_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.notes_count}</span>}
                 {t.key === 'questions' && topic.questions_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.questions_count}</span>}
+                {t.key === 'flashcards' && topic.flashcards_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.flashcards_count}</span>}
               </button>
             )
           })}
@@ -325,6 +370,8 @@ export default function TopicPage() {
           <Notes topicId={topic.id} />
         ) : tab === 'questions' ? (
           <Questions topicId={topic.id} />
+        ) : tab === 'flashcards' ? (
+          <Flashcards topicId={topic.id} />
         ) : (
           <Overview topic={topic} onEdit={() => setEditing(true)} />
         )}

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/states'
 import { Markdown } from '@/features/notes/components/Markdown'
 import { TypeBadge } from '@/features/questions/components/badges'
+import { EnrollQuestionsButton } from '@/features/revision/components/EnrollQuestionsButton'
 import { useSelfGrade, useStartAttempt } from '../hooks/useQuizzes'
 import type { AttemptQuestion, QuizAttemptDetail } from '../types'
 
@@ -137,6 +138,10 @@ export function QuizResults({ attempt }: { attempt: QuizAttemptDetail }) {
   const navigate = useNavigate()
   const start = useStartAttempt()
   const toGrade = attempt.questions.filter((q) => q.result && q.result.score === null).length
+  // Wrong and partly right answers (ungraded written answers aren't known to be wrong yet).
+  const missed = attempt.questions
+    .filter((q) => q.result && (q.result.is_correct === false || (q.result.score !== null && q.result.score < 1)))
+    .map((q) => q.question.id)
 
   const retake = () =>
     start.mutate(
@@ -174,13 +179,19 @@ export function QuizResults({ attempt }: { attempt: QuizAttemptDetail }) {
             {attempt.correct_count ?? 0} of {attempt.question_count} correct · {attempt.score ?? 0} / {attempt.max_score ?? attempt.question_count} points
           </p>
         </div>
-        <div className="flex w-full gap-2">
+        <div className="flex w-full flex-wrap gap-2">
           <Button onClick={retake} loading={start.isPending}>
             Retake
           </Button>
           <Button variant="secondary" onClick={() => navigate('/quizzes')}>
             Back to quizzes
           </Button>
+          {missed.length > 0 && (
+            <EnrollQuestionsButton
+              questionIds={missed}
+              label={`Add ${missed.length === 1 ? 'the wrong one' : `${missed.length} wrong ones`} to revision`}
+            />
+          )}
         </div>
       </header>
 

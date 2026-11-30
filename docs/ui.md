@@ -8,6 +8,7 @@
 │──────────────├──────────────────────────────────────────────────────│
 │ ▣ Dashboard  │                                                      │
 │ ◷ Review (12)│                 page content                         │
+│ ❏ Flashcards │                                                      │
 │ ▤ Paths  ▸   │                                                      │
 │   └ tree     │                                                      │
 │ ✎ Notes      │                                                      │
@@ -21,7 +22,7 @@
 │ ⚙ Settings   │                                                      │
 └──────────────┴──────────────────────────────────────────────────────┘
 ```
-- The sidebar collapses to icons on tablets and becomes a drawer on mobile. The **Review** item shows the due count.
+- The sidebar collapses to icons on tablets and becomes a drawer on mobile. The **Review** item opens the review session and shows the number of items a session would offer now (`due_now + new_available` from `GET /revision/summary`). **Flashcards** opens the revision hub: tabs "Scheduled items" (`/review/schedules`) and "Flashcards" (`/flashcards`).
 - The Paths item expands into the subject → module → topic tree (lazy-loaded per path).
 - ⌘K / Ctrl+K opens global search (topics, notes, questions).
 - The AI ✦ button opens the assistant in a side panel with the current page's context (topic or note).
@@ -40,7 +41,8 @@
 | `/questions`, `/questions/new`, `/questions/:id` | Question bank with a filter sidebar | 3 |
 | `/questions/review` | AI-generated questions awaiting approval | 7 |
 | `/review` | **Review session**: one card at a time, reveal, rate 1–4, progress bar | 4 |
-| `/review/schedules` | Scheduled items, risk, suspend | 4 |
+| `/review/schedules` | Scheduled items, risk, suspend, reset, remove; 30-day forecast | 4 |
+| `/flashcards`, `/flashcards/new`, `/flashcards/:id` | Flashcard list (topic and text filters) and editor; built-in cards read-only. `/flashcards/new?topic_id=` files the card under a topic | 4 |
 | `/quizzes` | Saved quizzes + "Quick quiz" builder | 5 |
 | `/quizzes/attempts/:id` | **Quiz player** (timer, navigator, autosave) → results | 5 |
 | `/quizzes/history` | Attempt history | 5 |
@@ -62,7 +64,7 @@ Every data view has **Skeleton** (loading), **ErrorState** with a retry button, 
 
 **Topic workspace:** header with level badge, mastery ring, status toggle and "Ask AI ✦" (explain at a chosen level). Tabs reuse the feature lists filtered by `topic_id`.
 
-**Review session:** a full-focus view (sidebar hidden) with the front of the card and an optional typed answer. On reveal it shows the back, the user's answer, and four buttons with the projected next interval ("Again <10m · Hard 2d · Good 5d · Easy 12d"). Keyboard shortcuts: Space to reveal, 1–4 to rate.
+**Review session:** a full-focus view (sidebar hidden) with the front of the card and an optional typed answer. On reveal it shows the back, the user's answer, and four buttons with the projected next interval ("Again <10m · Hard 2d · Good 5d · Easy 12d"). Keyboard shortcuts: Space to reveal, 1–4 to rate; they are ignored while typing in a text field. `/review?topic_id=` (or `?learning_path_id=`) limits the session to a topic ("Review this topic" on the topic page) or a path. **Choice questions** are answered first: pick the option(s), Check (Enter), then rate Hard / Good / Easy; the server grades the answer, a wrong one is recorded as Again, and the correct options and explanation are shown before Next. "Don't know" rates Again without an answer. The session works through one batch and refetches it when done; when nothing is left it shows "Next card due in …" or "All done for today".
 
 **Quiz player:** question navigator, server-synced countdown, answers autosaved on change (debounced), submit confirmation listing unanswered questions. Results show per-question correctness and explanations, plus an "Add wrong ones to revision" button.
 

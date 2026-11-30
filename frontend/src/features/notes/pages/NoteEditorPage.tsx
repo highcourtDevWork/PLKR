@@ -7,6 +7,7 @@ import { SelectField, TextField } from '@/components/ui/fields'
 import { ConfirmDialog } from '@/components/ui/Modal'
 import { Alert, ErrorState } from '@/components/ui/states'
 import { useTopic } from '@/features/learning-paths/hooks/useLearningPaths'
+import { NoteFlashcardsModal } from '@/features/revision/components/NoteFlashcardsModal'
 import { applyServerErrors } from '@/lib/errors'
 import { MarkdownEditor } from '../components/MarkdownEditor'
 import { TagPicker } from '../components/TagPicker'
@@ -41,6 +42,8 @@ function NoteForm({ note, initialTopic = null, initialKind = 'general' }: NoteFo
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [makingCards, setMakingCards] = useState(false)
+  const [cardsMade, setCardsMade] = useState<number | null>(null)
   // Where to go after a create or delete. Navigating from an effect lets the guard below see it first.
   const [leaveTo, setLeaveTo] = useState<string | null>(null)
   useEffect(() => {
@@ -120,6 +123,11 @@ function NoteForm({ note, initialTopic = null, initialKind = 'general' }: NoteFo
             {pinned ? 'Pinned' : 'Pin'}
           </Button>
           {note && (
+            <Button variant="ghost" onClick={() => setMakingCards(true)} title="Turn this note into flashcards">
+              Make flashcards
+            </Button>
+          )}
+          {note && (
             <Button variant="ghost" onClick={() => setDeleting(true)}>
               Delete
             </Button>
@@ -131,6 +139,14 @@ function NoteForm({ note, initialTopic = null, initialKind = 'general' }: NoteFo
       </header>
 
       {error && <Alert>{error}</Alert>}
+      {cardsMade !== null && (
+        <Alert tone="success">
+          Created {cardsMade} {cardsMade === 1 ? 'flashcard' : 'flashcards'} and added {cardsMade === 1 ? 'it' : 'them'} to your revision.{' '}
+          <Link to="/flashcards" className="font-medium underline">
+            See flashcards
+          </Link>
+        </Alert>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
         <TextField label="Title" autoFocus={!note} error={form.formState.errors.title?.message} {...form.register('title')} />
@@ -175,6 +191,16 @@ function NoteForm({ note, initialTopic = null, initialKind = 'general' }: NoteFo
         render={({ field, fieldState }) => <MarkdownEditor label="Content" value={field.value} onChange={field.onChange} error={fieldState.error?.message} />}
       />
 
+      {note && makingCards && (
+        <NoteFlashcardsModal
+          noteId={note.id}
+          onClose={() => setMakingCards(false)}
+          onCreated={(count) => {
+            setMakingCards(false)
+            setCardsMade(count)
+          }}
+        />
+      )}
       {note && (
         <ConfirmDialog
           open={deleting}

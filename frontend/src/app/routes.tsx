@@ -31,6 +31,8 @@ export const routes: RouteObject[] = [
       {
         element: <ProtectedRoute />,
         children: [
+          // Full-focus review session: outside the app shell (no sidebar or topbar).
+          { path: '/review', lazy: page(() => import('@/features/revision/pages/ReviewSessionPage')) },
           {
             element: <AppLayout />,
             children: [
@@ -44,6 +46,10 @@ export const routes: RouteObject[] = [
               { path: '/questions', lazy: page(() => import('@/features/questions/pages/QuestionsPage')) },
               { path: '/questions/new', lazy: page(() => import('@/features/questions/pages/QuestionEditorPage')) },
               { path: '/questions/:questionId', lazy: page(() => import('@/features/questions/pages/QuestionEditorPage')) },
+              { path: '/review/schedules', lazy: page(() => import('@/features/revision/pages/SchedulesPage')) },
+              { path: '/flashcards', lazy: page(() => import('@/features/revision/pages/FlashcardsPage')) },
+              { path: '/flashcards/new', lazy: page(() => import('@/features/revision/pages/FlashcardEditorPage')) },
+              { path: '/flashcards/:flashcardId', lazy: page(() => import('@/features/revision/pages/FlashcardEditorPage')) },
               { path: '/quizzes', lazy: page(() => import('@/features/quizzes/pages/QuizzesPage')) },
               { path: '/quizzes/history', lazy: page(() => import('@/features/quizzes/pages/QuizHistoryPage')) },
               { path: '/quizzes/attempts/:attemptId', lazy: page(() => import('@/features/quizzes/pages/QuizAttemptPage')) },

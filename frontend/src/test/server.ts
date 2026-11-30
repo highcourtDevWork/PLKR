@@ -19,4 +19,6 @@ export const testUser: User = {
 export const server = setupServer(
   http.get('/sanctum/csrf-cookie', () => new HttpResponse(null, { status: 204 })),
   http.get('/api/v1/me', () => HttpResponse.json({ message: 'Unauthenticated.' }, { status: 401 })),
+  // The sidebar's Review badge, on every page of the app shell.
+  http.get('/api/v1/revision/summary', () => HttpResponse.json({ data: { due_now: 0, new_available: 0 } })),
 )

@@ -12,6 +12,7 @@ import { useTopic } from '@/features/learning-paths/hooks/useLearningPaths'
 import { MarkdownEditor } from '@/features/notes/components/MarkdownEditor'
 import { TagPicker } from '@/features/notes/components/TagPicker'
 import { TopicPicker, type PickedTopic } from '@/features/notes/components/TopicPicker'
+import { AddQuestionToRevision } from '@/features/revision/components/AddQuestionToRevision'
 import { applyServerErrors } from '@/lib/errors'
 import { OptionsEditor } from '../components/OptionsEditor'
 import { QuestionDetail } from '../components/QuestionDetail'
@@ -103,6 +104,7 @@ function QuestionForm({ question, initialTopic = null }: { question?: Question; 
           <span className="text-xs text-slate-500" role="status">
             {isDirty ? 'Unsaved changes' : saved ? 'Saved' : ''}
           </span>
+          {question && <AddQuestionToRevision questionId={question.id} approved={question.status === 'approved'} />}
           {question && (
             <Button variant="ghost" onClick={() => setDeleting(true)}>
               Delete
@@ -266,7 +268,10 @@ function ExistingQuestion({ id }: { id: number }) {
           </>
         )}
       </nav>
-      {question.is_system && <Badge>Built-in · read-only</Badge>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {question.is_system && <Badge>Built-in · read-only</Badge>}
+        <AddQuestionToRevision questionId={question.id} approved={question.status === 'approved'} />
+      </div>
       <QuestionDetail question={question} />
     </div>
   )

@@ -34,6 +34,8 @@ export interface TopicDetail extends Topic {
   notes_count: number
   /** Own and built-in questions on this topic, not archived. */
   questions_count: number
+  /** Own and built-in flashcards on this topic, not deleted. */
+  flashcards_count: number
   breadcrumb: {
     learning_path: { id: number; title: string }
     module: { id: number; title: string }
