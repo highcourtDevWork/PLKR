@@ -4,6 +4,10 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/Modal'
 import { Alert, EmptyState, ErrorState } from '@/components/ui/states'
+import { AiButton, AiOffHint } from '@/features/ai/components/AiGate'
+import { ExplainModal } from '@/features/ai/components/ExplainModal'
+import { GenerateModal } from '@/features/ai/components/GenerateModal'
+import { GenerationStatus } from '@/features/ai/components/GenerationStatus'
 import { NoteList } from '@/features/notes/components/NoteList'
 import { useNotes } from '@/features/notes/hooks/useNotes'
 import { QuestionList } from '@/features/questions/components/QuestionList'
@@ -282,6 +286,10 @@ export default function TopicPage() {
   const tabParam = params.get('tab')
   const tab = tabParam === 'resources' || tabParam === 'notes' || tabParam === 'questions' || tabParam === 'flashcards' ? tabParam : 'overview'
   const [editing, setEditing] = useState(false)
+  const navigate = useNavigate()
+  const [aiDialog, setAiDialog] = useState<'explain' | 'generate' | null>(null)
+  // Generations started on this page, newest first; each polls until it finishes.
+  const [generations, setGenerations] = useState<number[]>([])
 
   if (isPending) {
     return (
@@ -333,7 +341,27 @@ export default function TopicPage() {
           </Link>
           <StatusControl topic={topic} />
         </div>
+        <div className="flex w-full flex-wrap items-center gap-2">
+          <AiButton variant="secondary" onClick={() => setAiDialog('explain')}>
+            Explain ✦
+          </AiButton>
+          <AiButton variant="secondary" onClick={() => setAiDialog('generate')}>
+            Generate ✦
+          </AiButton>
+          <AiButton variant="ghost" onClick={() => navigate(`/assistant?topic_id=${topic.id}`)}>
+            Ask the assistant
+          </AiButton>
+          <AiOffHint />
+        </div>
       </header>
+
+      {generations.length > 0 && (
+        <div className="space-y-2">
+          {generations.map((id) => (
+            <GenerationStatus key={id} id={id} onDismiss={() => setGenerations((list) => list.filter((g) => g !== id))} />
+          ))}
+        </div>
+      )}
 
       <div className="border-b border-slate-200 dark:border-slate-800" role="tablist" aria-label="Topic sections">
         <div className="-mb-px flex gap-6 overflow-x-auto">
@@ -377,6 +405,10 @@ export default function TopicPage() {
         )}
       </div>
 
+      {aiDialog === 'explain' && <ExplainModal topic={topic} onClose={() => setAiDialog(null)} />}
+      {aiDialog === 'generate' && (
+        <GenerateModal topic={topic} onStarted={(g) => setGenerations((list) => [g.id, ...list])} onClose={() => setAiDialog(null)} />
+      )}
       {editing && <TopicFormModal moduleId={topic.module_id} topic={topic} onClose={() => setEditing(false)} />}
     </div>
   )

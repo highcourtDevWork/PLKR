@@ -63,7 +63,9 @@ export interface AttemptQuestion {
   result: {
     is_correct: boolean | null
     score: number | null
-    graded_by: 'auto' | 'self' | null
+    graded_by: 'auto' | 'self' | 'ai' | null
+    /** Markdown from AI grading; kept when the user self-grades afterwards. */
+    ai_feedback: string | null
     correct_option_ids: number[]
     expected_answer: string | null
     explanation: string | null

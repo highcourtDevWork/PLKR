@@ -22,6 +22,7 @@ const question = (over: Partial<Question> = {}): Question => ({
   starter_code: null,
   status: 'approved',
   source: 'seed',
+  ai_generation_id: null,
   is_system: true,
   can_edit: false,
   options: [

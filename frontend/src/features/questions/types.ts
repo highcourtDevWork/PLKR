@@ -43,6 +43,8 @@ export interface Question {
   starter_code: string | null
   status: QuestionStatus
   source: QuestionSource
+  /** The AI generation that wrote it (null otherwise). */
+  ai_generation_id: number | null
   is_system: boolean
   can_edit: boolean
   /** show / store / update only. */
@@ -63,6 +65,10 @@ export interface QuestionFilters {
   owner?: 'mine' | 'system'
   tag_id?: number
   q?: string
+  status?: QuestionStatus
+  ai_generation_id?: number
+  /** Adds each question's options (with correctness) to the list. */
+  include?: 'options'
   page?: number
 }
 

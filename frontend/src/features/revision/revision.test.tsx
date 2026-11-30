@@ -300,7 +300,7 @@ describe('Quiz results', () => {
         position: i,
         question: { id, type: 'single_choice', category: 'concept', difficulty: 2, stem: `Question ${id}`, code_language: null, starter_code: null, options: [{ id: id * 10, body: 'A' }] },
         answer: { selected_option_ids: [id * 10], answer_text: null, answered_at: NOW },
-        result: { is_correct: i === 0, score: i === 0 ? 1 : 0, graded_by: 'auto', correct_option_ids: i === 0 ? [id * 10] : [], expected_answer: null, explanation: null, references: [] },
+        result: { is_correct: i === 0, score: i === 0 ? 1 : 0, graded_by: 'auto', ai_feedback: null, correct_option_ids: i === 0 ? [id * 10] : [], expected_answer: null, explanation: null, references: [] },
       })),
     }
     server.use(

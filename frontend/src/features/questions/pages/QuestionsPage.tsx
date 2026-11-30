@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, ErrorState } from '@/components/ui/states'
 import { usePaths } from '@/features/learning-paths/hooks/useLearningPaths'
@@ -31,6 +31,8 @@ export default function QuestionsPage() {
     page: Number(params.get('page')) || undefined,
   }
   const { data, isPending, isError, error, refetch, isPlaceholderData } = useQuestions(filters)
+  // AI-generated questions waiting for approval (the review queue).
+  const awaitingReview = useQuestions({ status: 'pending_review' }).data?.meta.total ?? 0
 
   const update = (changes: Record<string, string | undefined>) =>
     setParams(
@@ -83,7 +85,17 @@ export default function QuestionsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Questions</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Your question bank and the built-in questions, for quizzes and interview practice.</p>
         </div>
-        <Button onClick={() => navigate('/questions/new')}>+ New question</Button>
+        <div className="flex flex-wrap items-center gap-3">
+          {awaitingReview > 0 && (
+            <Link
+              to="/questions/review"
+              className="rounded-md px-3 py-2 text-sm font-medium text-amber-800 ring-1 ring-amber-300 hover:bg-amber-50 dark:text-amber-300 dark:ring-amber-800 dark:hover:bg-amber-950"
+            >
+              ✦ {awaitingReview} awaiting review
+            </Link>
+          )}
+          <Button onClick={() => navigate('/questions/new')}>+ New question</Button>
+        </div>
       </header>
 
       <div className="flex flex-wrap gap-3">

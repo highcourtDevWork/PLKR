@@ -47,7 +47,7 @@ function toInput(q?: Question, topicId?: number | null): QuestionInput {
     references: q?.references ?? [],
     code_language: q?.code_language ?? '',
     starter_code: q?.starter_code ?? '',
-    status: q?.status === 'draft' || q?.status === 'archived' ? q.status : 'approved',
+    status: q?.status ?? 'approved',
     options: q?.options?.map((o) => ({ body: o.body, is_correct: o.is_correct, explanation: o.explanation ?? '' })) ?? [blankOption(), blankOption()],
     tag_ids: q?.tags.map((t) => t.id) ?? [],
   }
@@ -75,8 +75,11 @@ function QuestionForm({ question, initialTopic = null }: { question?: Question; 
     setError(null)
     const onError = (e: unknown) => setError(applyServerErrors(e, form.setError))
     if (question) {
+      // Review states can't be set with PATCH: leave the status out so it stays as it is.
+      const { status, ...rest } = values
+      const input = status === 'pending_review' || status === 'rejected' ? rest : values
       update.mutate(
-        { id: question.id, input: values },
+        { id: question.id, input },
         {
           onSuccess: (result) => {
             form.reset(toInput(result))
@@ -117,6 +120,14 @@ function QuestionForm({ question, initialTopic = null }: { question?: Question; 
       </header>
 
       {error && <Alert>{error}</Alert>}
+      {question?.status === 'pending_review' && (
+        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-900">
+          ✦ AI-generated and awaiting your review. Saving keeps it in the queue unless you change the status.{' '}
+          <Link to={question.ai_generation_id ? `/questions/review?generation=${question.ai_generation_id}` : '/questions/review'} className="font-medium underline">
+            Back to review
+          </Link>
+        </p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
@@ -146,6 +157,8 @@ function QuestionForm({ question, initialTopic = null }: { question?: Question; 
           ))}
         </SelectField>
         <SelectField label="Status" hint="Only approved questions appear in quizzes." {...form.register('status')}>
+          {question?.status === 'pending_review' && <option value="pending_review">Awaiting review</option>}
+          {question?.status === 'rejected' && <option value="rejected">Rejected</option>}
           <option value="approved">Approved</option>
           <option value="draft">Draft</option>
           <option value="archived">Archived</option>

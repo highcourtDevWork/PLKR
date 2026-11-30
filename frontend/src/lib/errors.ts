@@ -21,7 +21,11 @@ export function toApiError(error: unknown): ApiError {
     const status = error.response?.status ?? 0
     const body = error.response?.data
     if (status === 0) return new ApiError('Cannot reach the server. Check your connection.', 0)
-    if (status === 429) return new ApiError('Too many attempts. Please wait a moment and try again.', 429)
+    // The throttle's "Too Many Attempts." gets a friendlier text; other 429s (the daily AI budget) carry a readable message.
+    if (status === 429) {
+      const readable = body?.message && body.message !== 'Too Many Attempts.' ? body.message : null
+      return new ApiError(readable ?? 'Too many attempts. Please wait a moment and try again.', 429)
+    }
     return new ApiError(body?.message || 'Something went wrong.', status, body?.errors ?? {})
   }
   return new ApiError(error instanceof Error ? error.message : 'Something went wrong.', 0)

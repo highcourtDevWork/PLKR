@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui/states'
+import { AiUsage } from '@/features/ai/components/AiUsage'
 import { useMe } from '@/features/auth/hooks/useAuth'
 import { useThemeStore, type Theme } from '@/stores/theme'
 import { ChangePasswordForm } from '../components/ChangePasswordForm'
@@ -24,6 +25,10 @@ export default function SettingsPage() {
 
       <Card title="Study" description="How your reviews are scheduled and how your day is counted.">
         <StudySettingsForm user={user} />
+      </Card>
+
+      <Card title="AI" description="The assistant, explanations and generators run on the server. Usage counts against a daily token budget.">
+        <AiUsage />
       </Card>
 
       <Card title="Appearance">

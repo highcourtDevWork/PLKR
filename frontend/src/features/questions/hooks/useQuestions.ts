@@ -34,3 +34,4 @@ export const useCreateQuestion = () => useQuestionMutation((input: QuestionPaylo
 export const useUpdateQuestion = () =>
   useQuestionMutation(({ id, input }: { id: number; input: Partial<QuestionPayload> }) => api.updateQuestion(id, input))
 export const useDeleteQuestion = () => useQuestionMutation((id: number) => api.deleteQuestion(id))
+export const useReviewQuestions = () => useQuestionMutation(api.reviewQuestions)

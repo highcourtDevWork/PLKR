@@ -29,7 +29,9 @@ export const questionSchema = z
       .max(10),
     code_language: optionalText(32),
     starter_code: optionalText(20000),
-    status: z.enum(['draft', 'approved', 'archived']),
+    // Users can set draft, approved or archived. pending_review and rejected (AI questions) are only kept as the
+    // current value so an edit doesn't silently approve; the editor leaves them out of the PATCH.
+    status: z.enum(['draft', 'approved', 'archived', 'pending_review', 'rejected']),
     options: z
       .array(
         z.object({

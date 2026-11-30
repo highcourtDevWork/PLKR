@@ -1,11 +1,15 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Badge, type BadgeTone } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/states'
+import { AiButton, AiOffHint } from '@/features/ai/components/AiGate'
+import { aiErrorMessage } from '@/features/ai/errors'
+import { useGeneration } from '@/features/ai/hooks/useAi'
 import { Markdown } from '@/features/notes/components/Markdown'
 import { TypeBadge } from '@/features/questions/components/badges'
 import { EnrollQuestionsButton } from '@/features/revision/components/EnrollQuestionsButton'
-import { useSelfGrade, useStartAttempt } from '../hooks/useQuizzes'
+import { useAiGrade, useSelfGrade, useStartAttempt } from '../hooks/useQuizzes'
 import type { AttemptQuestion, QuizAttemptDetail } from '../types'
 
 function verdict(item: AttemptQuestion): { label: string; tone: BadgeTone } {
@@ -35,6 +39,7 @@ function ResultItem({ attemptId, item, number }: { attemptId: number; item: Atte
         <span className="text-sm font-semibold text-slate-500">Question {number}</span>
         <TypeBadge type={question.type} />
         <Badge tone={v.tone}>{v.label}</Badge>
+        {result?.graded_by === 'ai' && <Badge tone="indigo">✦ Graded by AI</Badge>}
       </div>
       <Markdown>{question.stem}</Markdown>
 
@@ -93,6 +98,15 @@ function ResultItem({ attemptId, item, number }: { attemptId: number; item: Atte
         </div>
       )}
 
+      {result?.ai_feedback && (
+        <section className="rounded-md bg-indigo-50/60 p-3 ring-1 ring-indigo-100 dark:bg-indigo-950/30 dark:ring-indigo-900" aria-label={`AI feedback on question ${number}`}>
+          <h3 className="mb-1 text-xs font-semibold tracking-wide text-indigo-700 uppercase dark:text-indigo-300">
+            ✦ AI feedback{result.graded_by === 'self' && ' (you changed the grade)'}
+          </h3>
+          <Markdown>{result.ai_feedback}</Markdown>
+        </section>
+      )}
+
       {written && answer.answered_at && (
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Grade your answer to question ${number}`}>
           <span className="text-sm text-slate-600 dark:text-slate-300">How did you do?</span>
@@ -133,11 +147,42 @@ function ResultItem({ attemptId, item, number }: { attemptId: number; item: Atte
   )
 }
 
+/** "Grade with AI ✦": queues grading of the ungraded written answers and follows the generation until it is done. */
+function AiGradePanel({ attemptId, ungraded }: { attemptId: number; ungraded: number }) {
+  const grade = useAiGrade()
+  const [generationId, setGenerationId] = useState<number | null>(null)
+  const { data: generation } = useGeneration(generationId)
+  const running = grade.isPending || generation?.status === 'queued' || generation?.status === 'running'
+
+  if (ungraded === 0 && !generation) return null
+
+  return (
+    <div className="space-y-2 rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800" aria-live="polite">
+      <div className="flex flex-wrap items-center gap-3">
+        {ungraded > 0 && (
+          <AiButton variant="secondary" loading={running} onClick={() => grade.mutate(attemptId, { onSuccess: (g) => setGenerationId(g.id) })}>
+            Grade with AI ✦
+          </AiButton>
+        )}
+        {running && generation && <span className="text-sm text-slate-500">Grading your written answers… this can take a minute.</span>}
+        {generation?.status === 'succeeded' && <span className="text-sm text-emerald-700 dark:text-emerald-300">Graded. The feedback is under each answer; you can still change a grade.</span>}
+        {generation?.status === 'failed' && (
+          <span className="text-sm text-red-700 dark:text-red-300">{generation.error ?? 'AI grading failed.'} Nothing was graded.</span>
+        )}
+        <AiOffHint />
+      </div>
+      {grade.isError && <Alert>{aiErrorMessage(grade.error, 'This quiz attempt no longer exists.')}</Alert>}
+    </div>
+  )
+}
+
 /** A submitted attempt: the score, every question with the right answer, and self-grading of written answers. */
 export function QuizResults({ attempt }: { attempt: QuizAttemptDetail }) {
   const navigate = useNavigate()
   const start = useStartAttempt()
   const toGrade = attempt.questions.filter((q) => q.result && q.result.score === null).length
+  // What AI grading takes: answered written answers without a score.
+  const ungraded = attempt.questions.filter((q) => q.question.options.length === 0 && q.answer.answered_at && q.result?.score === null).length
   // Wrong and partly right answers (ungraded written answers aren't known to be wrong yet).
   const missed = attempt.questions
     .filter((q) => q.result && (q.result.is_correct === false || (q.result.score !== null && q.result.score < 1)))
@@ -198,9 +243,10 @@ export function QuizResults({ attempt }: { attempt: QuizAttemptDetail }) {
       {toGrade > 0 && (
         <Alert tone="success">
           Compare your {toGrade === 1 ? 'written answer' : `${toGrade} written answers`} with the expected answer and grade{' '}
-          {toGrade === 1 ? 'it' : 'them'} below to finish the score.
+          {toGrade === 1 ? 'it' : 'them'} below to finish the score{ungraded > 0 ? ', or let the AI grade them' : ''}.
         </Alert>
       )}
+      <AiGradePanel attemptId={attempt.id} ungraded={ungraded} />
 
       <ol className="space-y-4">
         {attempt.questions.map((item, i) => (

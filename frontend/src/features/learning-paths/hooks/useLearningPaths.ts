@@ -34,7 +34,7 @@ export const usePaths = () => useQuery({ queryKey: learningKeys.pathList(), quer
 export const usePath = (id: number, enabled = true) =>
   useQuery({ queryKey: learningKeys.path(id), queryFn: () => api.getPath(id), enabled })
 
-export const useTopic = (id: number) => useQuery({ queryKey: learningKeys.topic(id), queryFn: () => api.getTopic(id) })
+export const useTopic = (id: number, enabled = true) => useQuery({ queryKey: learningKeys.topic(id), queryFn: () => api.getTopic(id), enabled })
 
 export const useResources = (topicId: number) =>
   useQuery({ queryKey: learningKeys.resources(topicId), queryFn: () => api.listResources(topicId) })

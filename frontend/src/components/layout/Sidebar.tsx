@@ -19,7 +19,7 @@ const main: NavItem[] = [
   { label: 'Quizzes', to: '/quizzes', icon: '✓', match: ['/quizzes'] },
   { label: 'Interviews', icon: '☺' },
   { label: 'English', icon: 'Aa' },
-  { label: 'Assistant', icon: '✦' },
+  { label: 'Assistant', to: '/assistant', icon: '✦', match: ['/assistant'] },
   { label: 'Analytics', icon: '▥' },
 ]
 

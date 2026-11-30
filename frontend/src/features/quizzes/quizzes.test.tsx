@@ -67,12 +67,12 @@ const submitted = (): QuizAttemptDetail =>
         ...choice,
         question: { ...choice.question, options: [{ id: 101, body: '`with()`', explanation: 'One extra query.' }, { id: 102, body: '`all()`', explanation: null }] },
         answer: { selected_option_ids: [101], answer_text: null, answered_at: '2026-11-30T10:01:00Z' },
-        result: { is_correct: true, score: 1, graded_by: 'auto', correct_option_ids: [101], expected_answer: null, explanation: 'Eager loading.', references: [] },
+        result: { is_correct: true, score: 1, graded_by: 'auto', ai_feedback: null, correct_option_ids: [101], expected_answer: null, explanation: 'Eager loading.', references: [] },
       },
       {
         ...written,
         answer: { selected_option_ids: [], answer_text: 'A join table', answered_at: '2026-11-30T10:02:00Z' },
-        result: { is_correct: null, score: null, graded_by: null, correct_option_ids: [], expected_answer: 'The table that links two models', explanation: null, references: [] },
+        result: { is_correct: null, score: null, graded_by: null, ai_feedback: null, correct_option_ids: [], expected_answer: 'The table that links two models', explanation: null, references: [] },
       },
     ],
   })

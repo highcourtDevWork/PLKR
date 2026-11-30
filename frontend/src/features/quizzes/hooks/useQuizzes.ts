@@ -56,3 +56,13 @@ export const useSaveAnswer = () =>
     mutationFn: ({ attemptId, questionId, input }: { attemptId: number; questionId: number; input: Parameters<typeof api.saveAnswer>[2] }) =>
       api.saveAnswer(attemptId, questionId, input),
   })
+
+/** Queues AI grading. The caller polls the returned generation (useGeneration), which refetches the attempt when done. */
+export const useAiGrade = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (attemptId: number) => api.aiGrade(attemptId),
+    // aiKeys.usage, spelled out: ai/hooks imports this module.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['ai', 'usage'] }),
+  })
+}

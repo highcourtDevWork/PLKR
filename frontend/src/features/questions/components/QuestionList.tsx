@@ -1,8 +1,16 @@
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/Badge'
 import { plainExcerpt } from '@/features/notes/excerpt'
-import type { Question } from '../types'
+import type { Question, QuestionStatus } from '../types'
 import { CategoryBadge, Difficulty, TypeBadge } from './badges'
+
+const STATUS_LABELS: Record<QuestionStatus, string> = {
+  draft: 'Draft',
+  pending_review: 'Awaiting review',
+  approved: 'Approved',
+  rejected: 'Rejected',
+  archived: 'Archived',
+}
 
 /** Question rows for the bank and the topic Questions tab. */
 export function QuestionList({ questions, showTopic = true }: { questions: Question[]; showTopic?: boolean }) {
@@ -17,7 +25,7 @@ export function QuestionList({ questions, showTopic = true }: { questions: Quest
               <CategoryBadge category={q.category} />
               <Difficulty value={q.difficulty} />
               {q.is_system && <Badge>Built-in</Badge>}
-              {q.status !== 'approved' && <Badge tone="amber">{q.status === 'draft' ? 'Draft' : q.status === 'archived' ? 'Archived' : q.status}</Badge>}
+              {q.status !== 'approved' && <Badge tone="amber">{STATUS_LABELS[q.status]}</Badge>}
               {showTopic && q.topic && <span>▤ {q.topic.title}</span>}
               {q.tags.map((t) => (
                 <span key={t.id} className="rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-800">

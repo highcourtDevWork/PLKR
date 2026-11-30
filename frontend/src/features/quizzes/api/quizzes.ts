@@ -1,3 +1,4 @@
+import type { AiGeneration } from '@/features/ai/types'
 import { http } from '@/lib/http'
 import type { Paginated, Resource } from '@/types/api'
 import type { QuizSettingsPayload } from '../schemas'
@@ -62,5 +63,11 @@ export async function submitAttempt(id: number): Promise<QuizAttemptDetail> {
 
 export async function selfGrade(attemptId: number, questionId: number, score: 0 | 0.5 | 1): Promise<QuizAttemptDetail> {
   const { data } = await http.post<Resource<QuizAttemptDetail>>(`/quiz-attempts/${attemptId}/answers/${questionId}/self-grade`, { score })
+  return data.data
+}
+
+/** Queues AI grading of the answered written answers without a score (202, an `evaluation` generation). */
+export async function aiGrade(attemptId: number): Promise<AiGeneration> {
+  const { data } = await http.post<Resource<AiGeneration>>(`/quiz-attempts/${attemptId}/ai-grade`)
   return data.data
 }

@@ -17,6 +17,11 @@ describe('toApiError', () => {
   it('gives a friendly message for rate limits', () => {
     expect(toApiError(axiosError(429, { message: 'Too Many Attempts.' })).message).toMatch(/too many attempts/i)
   })
+
+  it('keeps readable 429 messages such as the daily AI budget', () => {
+    const message = 'You have used your daily AI budget. It resets at midnight in your timezone.'
+    expect(toApiError(axiosError(429, { message, retry_after: 600 })).message).toBe(message)
+  })
 })
 
 describe('applyServerErrors', () => {

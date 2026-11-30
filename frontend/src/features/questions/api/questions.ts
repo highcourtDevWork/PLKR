@@ -3,9 +3,10 @@ import type { Paginated, Resource } from '@/types/api'
 import type { QuestionPayload } from '../schemas'
 import type { Question, QuestionFilters } from '../types'
 
-export async function listQuestions({ page, ...filters }: QuestionFilters): Promise<Paginated<Question>> {
+export async function listQuestions({ page, include, ...filters }: QuestionFilters): Promise<Paginated<Question>> {
   const params: Record<string, string | number> = { per_page: 20 }
   if (page) params.page = page
+  if (include) params.include = include
   for (const [key, value] of Object.entries(filters)) {
     if (value !== undefined && value !== '') params[`filter[${key}]`] = value
   }
@@ -29,3 +30,9 @@ export async function updateQuestion(id: number, input: Partial<QuestionPayload>
 }
 
 export const deleteQuestion = (id: number) => http.delete(`/questions/${id}`)
+
+/** Approves and/or rejects own pending_review (AI-generated) questions in one transaction. */
+export async function reviewQuestions(input: { approve: number[]; reject: number[] }): Promise<{ approved: number[]; rejected: number[] }> {
+  const { data } = await http.post<Resource<{ approved: number[]; rejected: number[] }>>('/questions/review', input)
+  return data.data
+}
