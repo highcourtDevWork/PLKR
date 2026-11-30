@@ -52,6 +52,12 @@ class User extends Authenticatable
         return $this->hasMany(Note::class);
     }
 
+    /** @return HasMany<Quiz, $this> */
+    public function quizzes(): HasMany
+    {
+        return $this->hasMany(Quiz::class);
+    }
+
     /** @return HasMany<Tag, $this> */
     public function tags(): HasMany
     {

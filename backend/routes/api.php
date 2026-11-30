@@ -10,6 +10,8 @@ use App\Http\Controllers\Api\V1\Me\SettingsController;
 use App\Http\Controllers\Api\V1\Notes\NoteController;
 use App\Http\Controllers\Api\V1\Notes\TagController;
 use App\Http\Controllers\Api\V1\Questions\QuestionController;
+use App\Http\Controllers\Api\V1\Quizzes\QuizAttemptController;
+use App\Http\Controllers\Api\V1\Quizzes\QuizController;
 use App\Http\Controllers\Api\V1\SearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,4 +56,15 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     // Question bank (docs/api/questions.md)
     Route::apiResource('questions', QuestionController::class)->except('update');
     Route::patch('questions/{question}', [QuestionController::class, 'update']);
+
+    // Quiz engine (docs/api/quizzes.md)
+    Route::apiResource('quizzes', QuizController::class)->except('update');
+    Route::patch('quizzes/{quiz}', [QuizController::class, 'update']);
+    Route::get('quiz-attempts', [QuizAttemptController::class, 'index']);
+    Route::post('quiz-attempts', [QuizAttemptController::class, 'store']);
+    Route::get('quiz-attempts/{attempt}', [QuizAttemptController::class, 'show']);
+    Route::post('quiz-attempts/{attempt}/submit', [QuizAttemptController::class, 'submit']);
+    // withTrashed: a question deleted during an attempt can still be answered and graded in it.
+    Route::put('quiz-attempts/{attempt}/answers/{question}', [QuizAttemptController::class, 'saveAnswer'])->withTrashed();
+    Route::post('quiz-attempts/{attempt}/answers/{question}/self-grade', [QuizAttemptController::class, 'selfGrade'])->withTrashed();
 });
