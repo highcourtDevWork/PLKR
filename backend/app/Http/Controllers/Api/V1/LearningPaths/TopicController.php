@@ -25,7 +25,7 @@ class TopicController extends Controller
         return new TopicResource($this->content->createTopic($module, $request->validated()));
     }
 
-    /** Topic page: breadcrumb, the user's progress, subtopics (with progress), own resource and note counts and visible question count. */
+    /** Topic page: breadcrumb, the user's progress, subtopics (with progress), own resource and note counts and visible question and flashcard counts. */
     public function show(Request $request, Topic $topic): TopicResource
     {
         Gate::authorize('view', $topic);
@@ -44,6 +44,7 @@ class TopicController extends Controller
             'questions' => fn ($query) => $query
                 ->where(fn ($q) => $q->where('user_id', $userId)->orWhereNull('user_id'))
                 ->where('status', '!=', QuestionStatus::Archived),
+            'flashcards' => fn ($query) => $query->where(fn ($q) => $q->where('user_id', $userId)->orWhereNull('user_id')),
         ]);
 
         return new TopicResource($topic);

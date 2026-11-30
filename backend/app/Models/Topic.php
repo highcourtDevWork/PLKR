@@ -78,6 +78,16 @@ class Topic extends Model
     }
 
     /**
+     * Flashcards on this topic: system cards plus each user's own. Constrain to what a user can see.
+     *
+     * @return HasMany<Flashcard, $this>
+     */
+    public function flashcards(): HasMany
+    {
+        return $this->hasMany(Flashcard::class);
+    }
+
+    /**
      * Progress row. Always constrain it to one user when loading.
      *
      * @return HasOne<UserTopicProgress, $this>

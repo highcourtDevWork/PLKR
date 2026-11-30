@@ -34,6 +34,21 @@ class User extends Authenticatable
         'settings' => null,
     ];
 
+    protected static function booted(): void
+    {
+        // Remove revision schedules (and, by cascade, their logs) before the user's other rows cascade.
+        // Schedules are reachable from users three ways (directly, via flashcards, via questions) with logs
+        // one level below; MySQL 9's SQL-layer foreign keys (innodb_native_foreign_keys=OFF) leave orphaned
+        // schedules in that shape. Deleting them first is correct on every MySQL version.
+        static::deleting(fn (User $user) => $user->revisionSchedules()->delete());
+    }
+
+    /** @return HasMany<Flashcard, $this> */
+    public function flashcards(): HasMany
+    {
+        return $this->hasMany(Flashcard::class);
+    }
+
     /** @return HasMany<LearningPath, $this> */
     public function learningPaths(): HasMany
     {
@@ -56,6 +71,18 @@ class User extends Authenticatable
     public function quizzes(): HasMany
     {
         return $this->hasMany(Quiz::class);
+    }
+
+    /** @return HasMany<RevisionSchedule, $this> */
+    public function revisionSchedules(): HasMany
+    {
+        return $this->hasMany(RevisionSchedule::class);
+    }
+
+    /** @return HasMany<RevisionLog, $this> */
+    public function revisionLogs(): HasMany
+    {
+        return $this->hasMany(RevisionLog::class);
     }
 
     /** @return HasMany<Tag, $this> */

@@ -6,6 +6,7 @@ use App\Enums\ContentSource;
 use App\Enums\QuestionType;
 use App\Models\Question;
 use App\Models\QuestionOption;
+use App\Models\RevisionSchedule;
 use App\Models\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -40,7 +41,13 @@ class QuestionService
         return DB::transaction(function () use ($question, $data) {
             $question->fill(Arr::except($data, ['options', 'tag_ids']));
             $this->clearFieldsTheTypeDoesNotUse($question);
+            $topicChanged = $question->isDirty('topic_id');
             $question->save();
+
+            if ($topicChanged) {
+                // Keep the denormalized topic of revision schedules in sync.
+                RevisionSchedule::where('question_id', $question->id)->update(['topic_id' => $question->topic_id]);
+            }
 
             if (! $question->type->hasOptions()) {
                 $this->replaceOptions($question, []);

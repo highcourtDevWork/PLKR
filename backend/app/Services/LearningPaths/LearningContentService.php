@@ -2,6 +2,7 @@
 
 namespace App\Services\LearningPaths;
 
+use App\Models\Flashcard;
 use App\Models\LearningPath;
 use App\Models\LearningResource;
 use App\Models\Module;
@@ -126,6 +127,7 @@ class LearningContentService
         $topicIds = $topics->pluck('id');
         LearningResource::whereIn('topic_id', $topicIds)->delete();
         Question::whereIn('topic_id', $topicIds)->delete();
+        Flashcard::whereIn('topic_id', $topicIds)->delete();
         Topic::whereIn('id', $topicIds)->delete();
     }
 

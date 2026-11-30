@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Models\Note;
 use App\Models\Question;
 use App\Models\User;
+use App\Services\Revision\FsrsParameters;
+use App\Services\Revision\FsrsScheduler;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
@@ -13,7 +15,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // The scheduler is pure: its parameters come from config/fsrs.php through a value object.
+        $this->app->singleton(FsrsScheduler::class, fn () => new FsrsScheduler(FsrsParameters::fromArray(config('fsrs'))));
     }
 
     public function boot(): void

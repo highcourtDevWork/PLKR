@@ -12,6 +12,11 @@ use App\Http\Controllers\Api\V1\Notes\TagController;
 use App\Http\Controllers\Api\V1\Questions\QuestionController;
 use App\Http\Controllers\Api\V1\Quizzes\QuizAttemptController;
 use App\Http\Controllers\Api\V1\Quizzes\QuizController;
+use App\Http\Controllers\Api\V1\Revision\EnrollmentController;
+use App\Http\Controllers\Api\V1\Revision\FlashcardController;
+use App\Http\Controllers\Api\V1\Revision\RevisionController;
+use App\Http\Controllers\Api\V1\Revision\RevisionLogController;
+use App\Http\Controllers\Api\V1\Revision\ScheduleController;
 use App\Http\Controllers\Api\V1\SearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -67,4 +72,19 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     // withTrashed: a question deleted during an attempt can still be answered and graded in it.
     Route::put('quiz-attempts/{attempt}/answers/{question}', [QuizAttemptController::class, 'saveAnswer'])->withTrashed();
     Route::post('quiz-attempts/{attempt}/answers/{question}/self-grade', [QuizAttemptController::class, 'selfGrade'])->withTrashed();
+
+    // Revision engine (docs/api/revision.md)
+    Route::apiResource('flashcards', FlashcardController::class)->except('update');
+    Route::patch('flashcards/{flashcard}', [FlashcardController::class, 'update']);
+    Route::post('notes/{note}/flashcards', [FlashcardController::class, 'storeFromNote']);
+    Route::post('questions/{question}/revision', [EnrollmentController::class, 'question']);
+    Route::post('revision/enroll', [EnrollmentController::class, 'bulk']);
+    Route::get('revision/queue', [RevisionController::class, 'queue']);
+    Route::post('revision/reviews', [RevisionController::class, 'review']);
+    Route::get('revision/summary', [RevisionController::class, 'summary']);
+    Route::get('revision/forecast', [RevisionController::class, 'forecast']);
+    Route::get('revision/schedules', [ScheduleController::class, 'index']);
+    Route::patch('revision/schedules/{schedule}', [ScheduleController::class, 'update']);
+    Route::delete('revision/schedules/{schedule}', [ScheduleController::class, 'destroy']);
+    Route::get('revision/logs', [RevisionLogController::class, 'index']);
 });

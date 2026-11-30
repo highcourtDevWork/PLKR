@@ -22,8 +22,8 @@ class LearningPathTree
         foreach ($path->modules as $module) {
             $byParent = $module->topics->groupBy(fn (Topic $topic) => $topic->parent_id ?? 0);
 
-            // A module without topics has no group at all, so default to an empty collection.
-            $topLevel = new Collection($byParent->get(0, collect())->all());
+            // whereNull keeps the Topic type (and is empty for a module without topics).
+            $topLevel = $module->topics->whereNull('parent_id')->values();
             foreach ($topLevel as $topic) {
                 $topic->setRelation('children', new Collection($byParent->get($topic->id, collect())->all()));
             }

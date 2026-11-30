@@ -8,6 +8,7 @@ use App\Http\Resources\V1\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class MeController extends Controller
 {
@@ -28,8 +29,8 @@ class MeController extends Controller
             $request->session()->regenerateToken();
         }
 
-        // User-owned rows are removed by cascading foreign keys.
-        $user->delete();
+        // User-owned rows are removed by cascading foreign keys (revision schedules first, see User::booted).
+        DB::transaction(fn () => $user->delete());
 
         return response()->noContent();
     }
