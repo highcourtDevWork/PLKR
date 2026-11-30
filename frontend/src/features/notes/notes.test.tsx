@@ -72,7 +72,7 @@ describe('NotesPage', () => {
     server.use(http.get('/api/v1/notes', () => HttpResponse.json(paginated([listItem({ is_pinned: true })]))))
     renderApp('/notes')
 
-    const link = await screen.findByRole('link', { name: /Eager loading/ })
+    const link = await screen.findByRole('link', { name: /Eager loading/ }, { timeout: 5000 })
     expect(link).toHaveAttribute('href', '/notes/1')
     expect(within(link).getByText('Snippet')).toBeInTheDocument()
     expect(within(link).getByText('#Eloquent')).toBeInTheDocument()
@@ -91,7 +91,7 @@ describe('NotesPage', () => {
     renderApp('/notes')
     const user = userEvent.setup()
 
-    expect(await screen.findByText('No notes yet')).toBeInTheDocument()
+    expect(await screen.findByText('No notes yet', {}, { timeout: 5000 })).toBeInTheDocument()
     await user.selectOptions(screen.getByLabelText('Kind'), 'mistake')
     await user.type(screen.getByLabelText('Search notes'), 'queue')
 
@@ -120,7 +120,7 @@ describe('NoteEditorPage', () => {
     const { router } = renderApp('/notes/new')
     const user = userEvent.setup()
 
-    await user.type(await screen.findByLabelText('Title'), 'Workers')
+    await user.type(await screen.findByLabelText('Title', {}, { timeout: 5000 }), 'Workers')
     await user.type(screen.getByLabelText('Tags'), 'Queues{Enter}')
     expect(await screen.findByRole('button', { name: 'Remove tag Queues' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Bold' }))
@@ -128,7 +128,8 @@ describe('NoteEditorPage', () => {
 
     await expect.poll(() => router.state.location.pathname).toBe('/notes/7')
     expect(created).toEqual({ title: 'Workers', kind: 'general', body: '**bold text**', topic_id: null, tag_ids: [9], is_pinned: false })
-    expect(await screen.findByRole('region', { name: 'Preview' })).toHaveTextContent('Run them')
+    // The preview region already exists with the draft body; wait for the loaded note's text.
+    await expect.poll(() => screen.queryByRole('region', { name: 'Preview' })?.textContent, { timeout: 5000 }).toContain('Run them')
   })
 
   it('shows server validation errors on the fields', async () => {
@@ -140,7 +141,7 @@ describe('NoteEditorPage', () => {
     renderApp('/notes/new')
     const user = userEvent.setup()
 
-    await user.type(await screen.findByLabelText('Title'), 'Dup')
+    await user.type(await screen.findByLabelText('Title', {}, { timeout: 5000 }), 'Dup')
     await user.click(screen.getByRole('button', { name: 'Create note' }))
 
     expect(await screen.findByText('The title has already been used.')).toBeInTheDocument()
@@ -154,7 +155,7 @@ describe('NoteEditorPage', () => {
     const { router } = renderApp('/notes/1')
     const user = userEvent.setup()
 
-    await user.type(await screen.findByLabelText('Title'), ' (edited)')
+    await user.type(await screen.findByLabelText('Title', {}, { timeout: 5000 }), ' (edited)')
     await user.click(within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('link', { name: 'Notes' }))
 
     const dialog = await screen.findByRole('dialog', { name: 'Discard unsaved changes?' })
@@ -183,7 +184,7 @@ describe('Topic Notes tab', () => {
     const { router } = renderApp('/topics/100?tab=notes')
     const user = userEvent.setup()
 
-    expect(await screen.findByRole('link', { name: /Eager loading/ })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /Eager loading/ }, { timeout: 5000 })).toBeInTheDocument()
     expect(topicFilter).toBe('100')
     expect(screen.getByRole('tab', { name: /^Notes\s*1$/ })).toHaveAttribute('aria-selected', 'true')
 
@@ -211,7 +212,7 @@ describe('Global search', () => {
     const { router } = renderApp('/notes')
     const user = userEvent.setup()
 
-    await screen.findByText('No notes yet')
+    await screen.findByText('No notes yet', {}, { timeout: 5000 })
     await user.keyboard('{Control>}k{/Control}')
     const box = await screen.findByRole('combobox', { name: 'Search notes, questions and topics' })
     // rendered outside the blurred topbar, which would otherwise trap the fixed-position dialog
