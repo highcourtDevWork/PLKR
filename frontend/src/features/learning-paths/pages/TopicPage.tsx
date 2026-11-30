@@ -6,6 +6,8 @@ import { ConfirmDialog } from '@/components/ui/Modal'
 import { EmptyState, ErrorState } from '@/components/ui/states'
 import { NoteList } from '@/features/notes/components/NoteList'
 import { useNotes } from '@/features/notes/hooks/useNotes'
+import { QuestionList } from '@/features/questions/components/QuestionList'
+import { useQuestions } from '@/features/questions/hooks/useQuestions'
 import { LevelBadge, StatusDot } from '../components/badges'
 import { ResourceFormModal, TopicFormModal } from '../components/forms'
 import { IconButton } from '../components/IconButton'
@@ -17,7 +19,7 @@ const TABS = [
   { key: 'notes', label: 'Notes' },
   { key: 'resources', label: 'Resources' },
   { key: 'flashcards', label: 'Flashcards', soon: true },
-  { key: 'questions', label: 'Questions', soon: true },
+  { key: 'questions', label: 'Questions' },
 ] as const
 
 function StatusControl({ topic }: { topic: TopicDetail }) {
@@ -126,6 +128,42 @@ function Notes({ topicId }: { topicId: number }) {
   )
 }
 
+/** Own and built-in questions on this topic (newest first, one page). */
+function Questions({ topicId }: { topicId: number }) {
+  const navigate = useNavigate()
+  const { data, isPending, isError, error, refetch } = useQuestions({ topic_id: topicId })
+  const newQuestion = () => navigate(`/questions/new?topic_id=${topicId}`)
+
+  if (isPending) return <div className="h-24 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" aria-busy="true" />
+  if (isError) return <ErrorState message={error.message} onRetry={() => void refetch()} />
+
+  if (data.data.length === 0) {
+    return (
+      <EmptyState
+        title="No questions on this topic yet"
+        description="Write questions to test yourself on this topic. They're used in quizzes."
+        action={<Button onClick={newQuestion}>Write a question</Button>}
+      />
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <QuestionList questions={data.data} showTopic={false} />
+      <div className="flex flex-wrap items-center gap-4">
+        <Button variant="secondary" onClick={newQuestion}>
+          + New question
+        </Button>
+        {data.meta.total > data.data.length && (
+          <span className="text-sm text-slate-500">
+            Showing the {data.data.length} newest of {data.meta.total} questions.
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function Resources({ topicId }: { topicId: number }) {
   const { data: resources, isPending, isError, error, refetch } = useResources(topicId)
   const remove = useDeleteResource()
@@ -191,7 +229,7 @@ export default function TopicPage() {
   const { data: topic, isPending, isError, error, refetch } = useTopic(topicId)
   const [params, setParams] = useSearchParams()
   const tabParam = params.get('tab')
-  const tab = tabParam === 'resources' || tabParam === 'notes' ? tabParam : 'overview'
+  const tab = tabParam === 'resources' || tabParam === 'notes' || tabParam === 'questions' ? tabParam : 'overview'
   const [editing, setEditing] = useState(false)
 
   if (isPending) {
@@ -261,6 +299,7 @@ export default function TopicPage() {
                 {t.label}
                 {t.key === 'resources' && topic.resources_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.resources_count}</span>}
                 {t.key === 'notes' && topic.notes_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.notes_count}</span>}
+                {t.key === 'questions' && topic.questions_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.questions_count}</span>}
               </button>
             )
           })}
@@ -272,6 +311,8 @@ export default function TopicPage() {
           <Resources topicId={topic.id} />
         ) : tab === 'notes' ? (
           <Notes topicId={topic.id} />
+        ) : tab === 'questions' ? (
+          <Questions topicId={topic.id} />
         ) : (
           <Overview topic={topic} onEdit={() => setEditing(true)} />
         )}

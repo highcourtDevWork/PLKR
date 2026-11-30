@@ -169,7 +169,7 @@ describe('Topic Notes tab', () => {
     const topic = {
       id: 100, module_id: 10, parent_id: null, title: 'Relationships', summary: null, level: 'beginner', estimated_minutes: null,
       position: 0, progress: { status: 'not_started', mastery: 0, last_studied_at: null, completed_at: null }, subtopics: [],
-      resources_count: 0, notes_count: 1, is_system: true, can_edit: false,
+      resources_count: 0, notes_count: 1, questions_count: 0, is_system: true, can_edit: false,
       breadcrumb: { learning_path: { id: 1, title: 'Laravel' }, module: { id: 10, title: 'Eloquent' }, parent: null },
     }
     let topicFilter: string | null = null
@@ -201,6 +201,7 @@ describe('Global search', () => {
         HttpResponse.json({
           data: {
             notes: new URL(request.url).searchParams.get('q') === 'eager' ? [{ ...listItem(), excerpt: 'Use with()' }] : [],
+            questions: [],
             topics: [{ id: 100, title: 'Eager loading in depth', learning_path: { id: 1, title: 'Laravel' } }],
           },
         }),
@@ -212,7 +213,7 @@ describe('Global search', () => {
 
     await screen.findByText('No notes yet')
     await user.keyboard('{Control>}k{/Control}')
-    const box = await screen.findByRole('combobox', { name: 'Search notes and topics' })
+    const box = await screen.findByRole('combobox', { name: 'Search notes, questions and topics' })
     await user.type(box, 'eager')
 
     expect(await screen.findByRole('option', { name: /Eager loading in depth/ })).toBeInTheDocument()

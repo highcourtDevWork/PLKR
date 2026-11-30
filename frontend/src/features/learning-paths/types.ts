@@ -32,6 +32,8 @@ export interface TopicDetail extends Topic {
   resources_count: number
   /** The user's own notes on this topic. */
   notes_count: number
+  /** Own and built-in questions on this topic, not archived. */
+  questions_count: number
   breadcrumb: {
     learning_path: { id: number; title: string }
     module: { id: number; title: string }

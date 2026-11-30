@@ -8,6 +8,8 @@ interface MarkdownEditorProps {
   value: string
   onChange: (value: string) => void
   error?: string
+  /** A shorter editor and preview, for short Markdown such as a question. */
+  compact?: boolean
 }
 
 interface Edit {
@@ -51,7 +53,8 @@ const ACTIONS: { label: string; glyph: string; shortcut?: string; apply: (t: str
 ]
 
 /** Markdown textarea with a formatting toolbar and a live, sanitized preview. Markdown stays the stored format. */
-export function MarkdownEditor({ label, value, onChange, error }: MarkdownEditorProps) {
+export function MarkdownEditor({ label, value, onChange, error, compact = false }: MarkdownEditorProps) {
+  const height = compact ? 'min-h-40' : 'min-h-80'
   const id = useId()
   const textarea = useRef<HTMLTextAreaElement>(null)
   const [mode, setMode] = useState<Mode>('split')
@@ -127,19 +130,19 @@ export function MarkdownEditor({ label, value, onChange, error }: MarkdownEditor
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={onKeyDown}
-            rows={20}
+            rows={compact ? 8 : 20}
             spellCheck
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}
             placeholder={'Write in Markdown…\n\n## A heading\n- a list item\n\n```php\n$code = true;\n```'}
-            className="block min-h-80 w-full resize-y rounded-b-md border-0 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-600 aria-invalid:ring-red-500 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700"
+            className={`block ${height} w-full resize-y rounded-b-md border-0 bg-white px-3 py-2 font-mono text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-600 aria-invalid:ring-red-500 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700`}
           />
         </div>
 
         {mode !== 'write' && (
           <section
             aria-label="Preview"
-            className="min-h-80 overflow-auto rounded-md bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800"
+            className={`${height} overflow-auto rounded-md bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800`}
           >
             {value.trim() ? <Markdown>{value}</Markdown> : <p className="text-sm text-slate-400">Nothing to preview yet.</p>}
           </section>

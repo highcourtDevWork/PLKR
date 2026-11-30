@@ -10,6 +10,10 @@ interface TopicPickerProps {
   value: PickedTopic | null
   onChange: (topic: PickedTopic | null) => void
   error?: string
+  /** Shown when no topic is chosen. */
+  emptyLabel?: string
+  /** false when a topic is required (questions). */
+  removable?: boolean
 }
 
 const selectClass = 'rounded-md border-0 bg-white py-1.5 text-sm ring-1 ring-slate-300 ring-inset disabled:opacity-50 dark:bg-slate-900 dark:ring-slate-700'
@@ -72,7 +76,7 @@ function ChooseTopic({ onPick, onCancel }: { onPick: (topic: PickedTopic) => voi
 }
 
 /** Files a note under a topic: shows the current one, with Change and Remove. */
-export function TopicPicker({ value, onChange, error }: TopicPickerProps) {
+export function TopicPicker({ value, onChange, error, emptyLabel = 'Unfiled', removable = true }: TopicPickerProps) {
   const [choosing, setChoosing] = useState(false)
 
   return (
@@ -91,12 +95,12 @@ export function TopicPicker({ value, onChange, error }: TopicPickerProps) {
           {value ? (
             <span className="rounded-md bg-slate-100 px-2.5 py-1 dark:bg-slate-800">{value.title}</span>
           ) : (
-            <span className="text-slate-500 dark:text-slate-400">Unfiled</span>
+            <span className="text-slate-500 dark:text-slate-400">{emptyLabel}</span>
           )}
           <button type="button" onClick={() => setChoosing(true)} className="text-indigo-600 hover:underline dark:text-indigo-400">
             {value ? 'Change' : 'Choose a topic'}
           </button>
-          {value && (
+          {value && removable && (
             <button type="button" onClick={() => onChange(null)} className="text-slate-500 hover:underline">
               Remove
             </button>

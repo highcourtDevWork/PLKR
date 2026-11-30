@@ -4,13 +4,14 @@ import { Modal } from '@/components/ui/Modal'
 import { Spinner } from '@/components/ui/Spinner'
 import { plainExcerpt } from '@/features/notes/excerpt'
 import { kindLabel } from '@/features/notes/types'
+import { typeLabel } from '@/features/questions/types'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { useSearch } from '../hooks/useSearch'
 
 interface Hit {
   key: string
   to: string
-  group: 'Notes' | 'Topics'
+  group: 'Notes' | 'Questions' | 'Topics'
   title: string
   detail: string
 }
@@ -32,6 +33,13 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
           group: 'Notes' as const,
           title: n.title,
           detail: [kindLabel(n.kind), plainExcerpt(n.excerpt)].filter(Boolean).join(' · '),
+        })),
+        ...data.questions.map((q) => ({
+          key: `question-${q.id}`,
+          to: `/questions/${q.id}`,
+          group: 'Questions' as const,
+          title: plainExcerpt(q.excerpt),
+          detail: `${typeLabel(q.type)} · difficulty ${q.difficulty}`,
         })),
         ...data.topics.map((t) => ({
           key: `topic-${t.id}`,
@@ -68,7 +76,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
         <input
           type="text"
           role="combobox"
-          aria-label="Search notes and topics"
+          aria-label="Search notes, questions and topics"
           aria-expanded={hits.length > 0}
           aria-controls={listId}
           aria-activedescendant={hits[active] ? `${listId}-${hits[active].key}` : undefined}
@@ -79,7 +87,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
             setActive(0)
           }}
           onKeyDown={onKeyDown}
-          placeholder="Search notes and topics…"
+          placeholder="Search notes, questions and topics…"
           className="block w-full rounded-md border-0 bg-white px-3 py-2.5 text-sm shadow-sm ring-1 ring-slate-300 ring-inset focus:ring-2 focus:ring-indigo-600 dark:bg-slate-900 dark:ring-slate-700"
         />
         {isFetching && (
@@ -91,7 +99,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
 
       <div className="mt-4 max-h-96 overflow-y-auto">
         {!q ? (
-          <p className="py-6 text-center text-sm text-slate-500">Type to search your notes and the topics of your paths.</p>
+          <p className="py-6 text-center text-sm text-slate-500">Type to search your notes, questions and the topics of your paths.</p>
         ) : isError ? (
           <p className="py-6 text-center text-sm text-red-600" role="alert">
             Search failed. Try again.

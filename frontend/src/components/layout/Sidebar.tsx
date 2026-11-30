@@ -13,7 +13,7 @@ const main: NavItem[] = [
   { label: 'Review', icon: '◷' },
   { label: 'Learning paths', to: '/paths', icon: '▤', match: ['/paths', '/topics'] },
   { label: 'Notes', to: '/notes', icon: '✎', match: ['/notes'] },
-  { label: 'Questions', icon: '?' },
+  { label: 'Questions', to: '/questions', icon: '?', match: ['/questions'] },
   { label: 'Quizzes', icon: '✓' },
   { label: 'Interviews', icon: '☺' },
   { label: 'English', icon: 'Aa' },
