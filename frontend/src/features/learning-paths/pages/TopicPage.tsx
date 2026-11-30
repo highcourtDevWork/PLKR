@@ -3,11 +3,13 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/Modal'
-import { EmptyState, ErrorState } from '@/components/ui/states'
+import { Alert, EmptyState, ErrorState } from '@/components/ui/states'
 import { NoteList } from '@/features/notes/components/NoteList'
 import { useNotes } from '@/features/notes/hooks/useNotes'
 import { QuestionList } from '@/features/questions/components/QuestionList'
 import { useQuestions } from '@/features/questions/hooks/useQuestions'
+import { useStartAttempt } from '@/features/quizzes/hooks/useQuizzes'
+import { toApiError } from '@/lib/errors'
 import { LevelBadge, StatusDot } from '../components/badges'
 import { ResourceFormModal, TopicFormModal } from '../components/forms'
 import { IconButton } from '../components/IconButton'
@@ -132,7 +134,13 @@ function Notes({ topicId }: { topicId: number }) {
 function Questions({ topicId }: { topicId: number }) {
   const navigate = useNavigate()
   const { data, isPending, isError, error, refetch } = useQuestions({ topic_id: topicId })
+  const start = useStartAttempt()
   const newQuestion = () => navigate(`/questions/new?topic_id=${topicId}`)
+  const quizMe = () =>
+    start.mutate(
+      { scope_type: 'topic', scope_id: topicId, mode: 'practice', question_count: 10, time_limit_seconds: null, difficulty_min: null, difficulty_max: null, types: null },
+      { onSuccess: (attempt) => navigate(`/quizzes/attempts/${attempt.id}`) },
+    )
 
   if (isPending) return <div className="h-24 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" aria-busy="true" />
   if (isError) return <ErrorState message={error.message} onRetry={() => void refetch()} />
@@ -149,8 +157,12 @@ function Questions({ topicId }: { topicId: number }) {
 
   return (
     <div className="space-y-4">
+      {start.isError && <Alert>{toApiError(start.error).errors.scope_id?.[0] ?? toApiError(start.error).message}</Alert>}
       <QuestionList questions={data.data} showTopic={false} />
       <div className="flex flex-wrap items-center gap-4">
+        <Button onClick={quizMe} loading={start.isPending}>
+          Quiz me
+        </Button>
         <Button variant="secondary" onClick={newQuestion}>
           + New question
         </Button>

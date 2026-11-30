@@ -14,7 +14,7 @@ const main: NavItem[] = [
   { label: 'Learning paths', to: '/paths', icon: '▤', match: ['/paths', '/topics'] },
   { label: 'Notes', to: '/notes', icon: '✎', match: ['/notes'] },
   { label: 'Questions', to: '/questions', icon: '?', match: ['/questions'] },
-  { label: 'Quizzes', icon: '✓' },
+  { label: 'Quizzes', to: '/quizzes', icon: '✓', match: ['/quizzes'] },
   { label: 'Interviews', icon: '☺' },
   { label: 'English', icon: 'Aa' },
   { label: 'Assistant', icon: '✦' },
