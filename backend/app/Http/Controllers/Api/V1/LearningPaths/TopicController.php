@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\LearningPaths;
 
+use App\Enums\QuestionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\LearningPaths\ReorderRequest;
 use App\Http\Requests\V1\LearningPaths\StoreTopicRequest;
@@ -24,7 +25,7 @@ class TopicController extends Controller
         return new TopicResource($this->content->createTopic($module, $request->validated()));
     }
 
-    /** Topic page: breadcrumb, the user's progress, subtopics (with progress) and own resource and note counts. */
+    /** Topic page: breadcrumb, the user's progress, subtopics (with progress), own resource and note counts and visible question count. */
     public function show(Request $request, Topic $topic): TopicResource
     {
         Gate::authorize('view', $topic);
@@ -37,7 +38,13 @@ class TopicController extends Controller
             'parent',
             'progress' => $forUser,
             'children.progress' => $forUser,
-        ])->loadCount(['resources' => $forUser, 'notes' => $forUser]);
+        ])->loadCount([
+            'resources' => $forUser,
+            'notes' => $forUser,
+            'questions' => fn ($query) => $query
+                ->where(fn ($q) => $q->where('user_id', $userId)->orWhereNull('user_id'))
+                ->where('status', '!=', QuestionStatus::Archived),
+        ]);
 
         return new TopicResource($topic);
     }

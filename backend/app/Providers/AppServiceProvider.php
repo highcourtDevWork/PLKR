@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Note;
+use App\Models\Question;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -23,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
         // Short, stable type names in polymorphic columns (taggables) instead of class names.
         Relation::enforceMorphMap([
             'note' => Note::class,
+            'question' => Question::class,
             'user' => User::class,
         ]);
     }

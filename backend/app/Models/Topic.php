@@ -68,6 +68,16 @@ class Topic extends Model
     }
 
     /**
+     * Questions on this topic: the system bank plus each user's own. Constrain to what a user can see.
+     *
+     * @return HasMany<Question, $this>
+     */
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class);
+    }
+
+    /**
      * Progress row. Always constrain it to one user when loading.
      *
      * @return HasOne<UserTopicProgress, $this>

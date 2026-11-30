@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Me\MeController;
 use App\Http\Controllers\Api\V1\Me\SettingsController;
 use App\Http\Controllers\Api\V1\Notes\NoteController;
 use App\Http\Controllers\Api\V1\Notes\TagController;
+use App\Http\Controllers\Api\V1\Questions\QuestionController;
 use App\Http\Controllers\Api\V1\SearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -49,4 +50,8 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::apiResource('tags', TagController::class)->except(['show', 'update']);
     Route::patch('tags/{tag}', [TagController::class, 'update']);
     Route::get('search', SearchController::class);
+
+    // Question bank (docs/api/questions.md)
+    Route::apiResource('questions', QuestionController::class)->except('update');
+    Route::patch('questions/{question}', [QuestionController::class, 'update']);
 });

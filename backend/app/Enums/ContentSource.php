@@ -7,4 +7,5 @@ enum ContentSource: string
 {
     case Manual = 'manual';
     case Ai = 'ai';
+    case Seed = 'seed';
 }

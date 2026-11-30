@@ -2,17 +2,19 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\QuestionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\Notes\NoteResource;
 use App\Models\Note;
+use App\Models\Question;
 use App\Models\Topic;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Global search (⌘K): a few top results per group. Notes use the FULLTEXT index; topics match
- * on title among the paths the user can see. Questions join in Phase 3.
+ * Global search (⌘K): a few top results per group. Notes and questions use their FULLTEXT index
+ * (own notes; own and system questions, not archived); topics match on title among the visible paths.
  */
 class SearchController extends Controller
 {
@@ -31,6 +33,14 @@ class SearchController extends Controller
             ->limit(self::PER_GROUP)
             ->get();
 
+        $questions = Question::visibleTo($user)
+            ->where('status', '!=', QuestionStatus::Archived)
+            ->select(['id', 'topic_id', 'type', 'difficulty'])
+            ->selectRaw('SUBSTRING(stem, 1, 160) AS excerpt')
+            ->search($q)
+            ->limit(self::PER_GROUP)
+            ->get();
+
         $topics = Topic::query()
             ->whereLike('title', Note::containsPattern($q))
             ->whereHas('module.learningPath', fn (Builder $path) => $path->visibleTo($user))
@@ -41,6 +51,12 @@ class SearchController extends Controller
 
         return response()->json(['data' => [
             'notes' => NoteResource::collection($notes),
+            'questions' => $questions->map(fn (Question $question) => [
+                'id' => $question->id,
+                'type' => $question->type,
+                'difficulty' => $question->difficulty,
+                'excerpt' => $question->getAttribute('excerpt'),
+            ]),
             'topics' => $topics->map(fn (Topic $t) => [
                 'id' => $t->id,
                 'title' => $t->title,

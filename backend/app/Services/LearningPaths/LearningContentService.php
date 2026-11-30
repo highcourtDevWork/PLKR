@@ -5,6 +5,7 @@ namespace App\Services\LearningPaths;
 use App\Models\LearningPath;
 use App\Models\LearningResource;
 use App\Models\Module;
+use App\Models\Question;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -70,7 +71,7 @@ class LearningContentService
     {
         DB::transaction(function () use ($path) {
             $moduleIds = Module::where('learning_path_id', $path->id)->pluck('id');
-            $this->deleteTopicsWithResources(Topic::whereIn('module_id', $moduleIds));
+            $this->deleteTopicsWithContent(Topic::whereIn('module_id', $moduleIds));
             Module::whereIn('id', $moduleIds)->delete();
             $path->delete();
         });
@@ -79,7 +80,7 @@ class LearningContentService
     public function deleteModule(Module $module): void
     {
         DB::transaction(function () use ($module) {
-            $this->deleteTopicsWithResources(Topic::where('module_id', $module->id));
+            $this->deleteTopicsWithContent(Topic::where('module_id', $module->id));
             $module->delete();
         });
     }
@@ -87,7 +88,7 @@ class LearningContentService
     public function deleteTopic(Topic $topic): void
     {
         DB::transaction(function () use ($topic) {
-            $this->deleteTopicsWithResources(
+            $this->deleteTopicsWithContent(
                 Topic::where('id', $topic->id)->orWhere('parent_id', $topic->id)
             );
         });
@@ -120,10 +121,11 @@ class LearningContentService
     }
 
     /** @param Builder<Topic> $topics */
-    private function deleteTopicsWithResources(Builder $topics): void
+    private function deleteTopicsWithContent(Builder $topics): void
     {
         $topicIds = $topics->pluck('id');
         LearningResource::whereIn('topic_id', $topicIds)->delete();
+        Question::whereIn('topic_id', $topicIds)->delete();
         Topic::whereIn('id', $topicIds)->delete();
     }
 

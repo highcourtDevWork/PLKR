@@ -8,6 +8,7 @@
 use App\Models\LearningPath;
 use App\Models\Module;
 use App\Models\Note;
+use App\Models\Question;
 use App\Models\Topic;
 use App\Models\User;
 
@@ -75,6 +76,19 @@ it('filters the notes list with q', function () {
         ->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $hit->id);
+});
+
+it('finds own and system questions by their text, not archived or other users\' ones', function () {
+    $own = Question::factory()->for($this->user)->create(['stem' => 'What does eager loading prevent?']);
+    $system = Question::factory()->system()->create(['stem' => 'Explain eager loading in Eloquent.']);
+    Question::factory()->for($this->user)->create(['stem' => 'Old eager question', 'status' => 'archived']);
+    Question::factory()->create(['stem' => 'Someone else asks about eager loading']);
+
+    $ids = $this->getJson('/api/v1/search?q=eager')->assertOk()->json('data.questions.*.id');
+    expect($ids)->toEqualCanonicalizing([$own->id, $system->id]);
+
+    $this->getJson('/api/v1/questions?filter[q]=prevent')
+        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $own->id);
 });
 
 it('requires a query', function () {
