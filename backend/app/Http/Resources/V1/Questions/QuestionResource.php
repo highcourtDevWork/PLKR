@@ -40,6 +40,7 @@ class QuestionResource extends JsonResource
             'starter_code' => $this->starter_code,
             'status' => $this->status,
             'source' => $this->source,
+            'ai_generation_id' => $this->ai_generation_id,
             'is_system' => $this->isSystem(),
             'can_edit' => $this->isOwnedBy($request->user()),
             'options' => $this->whenLoaded('options', fn () => $this->options->map(fn (QuestionOption $o) => [

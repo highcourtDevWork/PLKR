@@ -20,7 +20,7 @@ class QuestionController extends Controller
 {
     public function __construct(private QuestionService $questions) {}
 
-    /** Own questions plus the system bank. Archived questions are hidden unless filter[status] asks for them. */
+    /** Own questions plus the system bank. Archived and rejected questions are hidden unless filter[status] asks for them. */
     public function index(Request $request): AnonymousResourceCollection
     {
         $user = $request->user();
@@ -28,7 +28,7 @@ class QuestionController extends Controller
         $base = Question::visibleTo($user)
             ->with(['topic:id,module_id,title', 'topic.module:id,learning_path_id', 'topic.module.learningPath:id,title', 'tags:id,name,slug'])
             ->withCount('options')
-            ->when(! $request->has('filter.status'), fn (Builder $q) => $q->where('status', '!=', QuestionStatus::Archived));
+            ->when(! $request->has('filter.status'), fn (Builder $q) => $q->whereNotIn('status', [QuestionStatus::Archived, QuestionStatus::Rejected]));
 
         $questions = QueryBuilder::for($base)
             ->allowedFilters(
@@ -40,12 +40,14 @@ class QuestionController extends Controller
                 AllowedFilter::exact('difficulty'),
                 AllowedFilter::exact('status'),
                 AllowedFilter::exact('source'),
+                AllowedFilter::exact('ai_generation_id'),
                 AllowedFilter::callback('tag_id', fn (Builder $q, mixed $id) => $q->whereHas('tags', fn (Builder $t) => $t->whereKey($id))),
                 AllowedFilter::callback('owner', fn (Builder $q, mixed $owner) => $owner === 'system'
                     ? $q->whereNull('questions.user_id')
                     : $q->where('questions.user_id', $user->id)),
                 AllowedFilter::callback('q', fn (Builder $q, mixed $term) => $q->scopes(['search' => [(string) $term]])),
             )
+            ->allowedIncludes('options') // the review screen shows answers without one request per question
             ->allowedSorts('created_at', 'updated_at', 'difficulty')
             ->defaultSort('-created_at')
             ->paginate(max(1, min($request->integer('per_page', 20), 100)))

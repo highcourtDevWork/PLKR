@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * questions, notes, flashcards and examples are requested through POST /ai/generations (queued).
+ * explain is recorded by the synchronous POST /ai/explain; evaluation by POST /quiz-attempts/{attempt}/ai-grade.
+ */
+enum AiGenerationKind: string
+{
+    case Questions = 'questions';
+    case Notes = 'notes';
+    case Flashcards = 'flashcards';
+    case Examples = 'examples';
+    case Explain = 'explain';
+    case Evaluation = 'evaluation';
+
+    /** @return list<self> */
+    public static function requestable(): array
+    {
+        return [self::Questions, self::Notes, self::Flashcards, self::Examples];
+    }
+}

@@ -43,6 +43,18 @@ class User extends Authenticatable
         static::deleting(fn (User $user) => $user->revisionSchedules()->delete());
     }
 
+    /** @return HasMany<AiConversation, $this> */
+    public function aiConversations(): HasMany
+    {
+        return $this->hasMany(AiConversation::class);
+    }
+
+    /** @return HasMany<AiGeneration, $this> */
+    public function aiGenerations(): HasMany
+    {
+        return $this->hasMany(AiGeneration::class);
+    }
+
     /** @return HasMany<Flashcard, $this> */
     public function flashcards(): HasMany
     {

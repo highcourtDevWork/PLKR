@@ -10,6 +10,7 @@ use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\User;
 use App\Models\UserAnswer;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -158,6 +159,54 @@ class QuizAttemptService
             $this->recalculate($attempt, $attempt->answers()->get());
 
             return $answer;
+        });
+    }
+
+    /**
+     * Written answers of a submitted attempt that still wait for a grade (what AI grading works on).
+     *
+     * @return Collection<int, UserAnswer>
+     */
+    public function ungradedOpenAnswers(QuizAttempt $attempt): Collection
+    {
+        return $attempt->answers()
+            ->with('question')
+            ->whereNull('score')
+            ->whereNotNull('answered_at')
+            ->get()
+            ->filter(fn (UserAnswer $a) => ! $a->question->type->hasOptions())
+            ->values();
+    }
+
+    /**
+     * Stores AI grades (graded_by ai, with feedback) and recalculates the score. An answer graded meanwhile
+     * (e.g. self-graded while the job ran) keeps its grade. A later self-grade still overrides an AI grade.
+     *
+     * @param  array<int, array{score: float, feedback: string}>  $grades  keyed by user_answer id
+     * @return list<int> the ids of the answers that were graded
+     */
+    public function applyAiGrades(QuizAttempt $attempt, array $grades): array
+    {
+        return DB::transaction(function () use ($attempt, $grades) {
+            $answers = $attempt->answers()->lockForUpdate()->get();
+            $graded = [];
+
+            foreach ($answers as $answer) {
+                if (! isset($grades[$answer->id]) || $answer->score !== null) {
+                    continue;
+                }
+                $result = $this->grader->selfGrade($grades[$answer->id]['score']);
+                $answer->is_correct = $result['is_correct'];
+                $answer->score = (string) $result['score'];
+                $answer->graded_by = GradedBy::Ai;
+                $answer->ai_feedback = $grades[$answer->id]['feedback'];
+                $answer->save();
+                $graded[] = $answer->id;
+            }
+
+            $this->recalculate($attempt, $answers);
+
+            return $graded;
         });
     }
 

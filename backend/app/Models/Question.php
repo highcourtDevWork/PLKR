@@ -43,6 +43,7 @@ class Question extends Model
     protected $attributes = [
         'status' => 'approved',
         'source' => 'manual',
+        'ai_generation_id' => null,
     ];
 
     /**

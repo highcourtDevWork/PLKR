@@ -64,6 +64,7 @@ class QuizAttemptDetailResource extends QuizAttemptResource
                 'is_correct' => $answer->is_correct,
                 'score' => $answer->score !== null ? (float) $answer->score : null,
                 'graded_by' => $answer->graded_by,
+                'ai_feedback' => $answer->ai_feedback,
                 'correct_option_ids' => $options->where('is_correct', true)->pluck('id')->values(),
                 'expected_answer' => $question->expected_answer,
                 'explanation' => $question->explanation,

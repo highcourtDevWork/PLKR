@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property GradedBy|null $graded_by
  * @property Carbon|null $answered_at
  * @property string|null $score
+ * @property string|null $ai_feedback Markdown from AI grading; kept when the user overrides with a self-grade
  */
 class UserAnswer extends Model
 {

@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\V1\Questions;
 
-use App\Enums\QuestionCategory;
 use App\Enums\QuestionStatus;
 use App\Enums\QuestionType;
 use App\Models\Question;
@@ -42,22 +41,8 @@ class QuestionRequest extends FormRequest
                     $fail('The selected topic is invalid.');
                 }
             }],
-            'type' => ['required', Rule::enum(QuestionType::class)],
-            'category' => ['required', Rule::enum(QuestionCategory::class)],
-            'difficulty' => ['required', 'integer', 'between:1,5'],
-            'stem' => ['required', 'string', 'max:10000'],
-            'expected_answer' => ['nullable', 'string', 'max:100000'],
-            'explanation' => ['nullable', 'string', 'max:10000'],
-            'references' => ['nullable', 'array', 'max:10'],
-            'references.*.title' => ['required', 'string', 'max:200'],
-            'references.*.url' => ['required', 'string', 'max:2048', 'url:http,https'],
-            'code_language' => ['nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9+#.-]+$/'],
-            'starter_code' => ['nullable', 'string', 'max:20000'],
+            ...QuestionRules::content(),
             'status' => [Rule::in(array_map(fn (QuestionStatus $s) => $s->value, QuestionStatus::userSettable()))],
-            'options' => ['array', 'max:10'],
-            'options.*.body' => ['required', 'string', 'max:2000'],
-            'options.*.is_correct' => ['required', 'boolean'],
-            'options.*.explanation' => ['nullable', 'string', 'max:2000'],
             'tag_ids' => ['array', 'max:20'],
             'tag_ids.*' => ['integer', 'distinct', Rule::exists('tags', 'id')->where('user_id', $this->user()->id)],
         ];
@@ -96,19 +81,8 @@ class QuestionRequest extends FormRequest
                 $type->hasOptions() && $this->question()?->type->hasOptions() => $this->question()->options()->get(['is_correct'])->toArray(),
                 default => [],
             };
-            $count = count($options);
-            $correct = count(array_filter($options, fn (array $o) => filter_var($o['is_correct'] ?? false, FILTER_VALIDATE_BOOLEAN)));
 
-            $error = match (true) {
-                ! $type->hasOptions() => $count > 0 ? 'Open questions have no options.' : null,
-                $type === QuestionType::TrueFalse && $count !== 2 => 'A true/false question has exactly 2 options.',
-                $count < 2 => 'Add at least 2 options.',
-                $type->hasSingleAnswer() && $correct !== 1 => 'Mark exactly 1 option as correct.',
-                $correct < 1 => 'Mark at least 1 option as correct.',
-                default => null,
-            };
-
-            if ($error) {
+            if ($error = QuestionRules::optionsError($type, $options)) {
                 $validator->errors()->add('options', $error);
             }
         }];

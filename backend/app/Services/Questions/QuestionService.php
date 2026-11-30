@@ -4,6 +4,7 @@ namespace App\Services\Questions;
 
 use App\Enums\ContentSource;
 use App\Enums\QuestionType;
+use App\Models\AiGeneration;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\RevisionSchedule;
@@ -15,14 +16,15 @@ use Illuminate\Support\Facades\DB;
 class QuestionService
 {
     /**
-     * @param  array<string, mixed>  $data  validated QuestionRequest data
+     * @param  array<string, mixed>  $data  validated QuestionRequest data (or validated AI output)
      */
-    public function create(User $user, array $data, ContentSource $source = ContentSource::Manual): Question
+    public function create(User $user, array $data, ContentSource $source = ContentSource::Manual, ?AiGeneration $generation = null): Question
     {
-        return DB::transaction(function () use ($user, $data, $source) {
+        return DB::transaction(function () use ($user, $data, $source, $generation) {
             $question = new Question(Arr::except($data, ['options', 'tag_ids']));
             $question->user_id = $user->id;
             $question->source = $source;
+            $question->ai_generation_id = $generation?->id;
             $this->clearFieldsTheTypeDoesNotUse($question);
             $question->save();
 

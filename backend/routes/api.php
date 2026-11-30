@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Ai\ConversationController;
+use App\Http\Controllers\Api\V1\Ai\ExplainController;
+use App\Http\Controllers\Api\V1\Ai\GenerationController;
+use App\Http\Controllers\Api\V1\Ai\MessageController;
+use App\Http\Controllers\Api\V1\Ai\UsageController;
 use App\Http\Controllers\Api\V1\LearningPaths\LearningPathController;
 use App\Http\Controllers\Api\V1\LearningPaths\ModuleController;
 use App\Http\Controllers\Api\V1\LearningPaths\ResourceController;
@@ -10,6 +15,8 @@ use App\Http\Controllers\Api\V1\Me\SettingsController;
 use App\Http\Controllers\Api\V1\Notes\NoteController;
 use App\Http\Controllers\Api\V1\Notes\TagController;
 use App\Http\Controllers\Api\V1\Questions\QuestionController;
+use App\Http\Controllers\Api\V1\Questions\QuestionReviewController;
+use App\Http\Controllers\Api\V1\Quizzes\AiGradeController;
 use App\Http\Controllers\Api\V1\Quizzes\QuizAttemptController;
 use App\Http\Controllers\Api\V1\Quizzes\QuizController;
 use App\Http\Controllers\Api\V1\Revision\EnrollmentController;
@@ -59,6 +66,7 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::get('search', SearchController::class);
 
     // Question bank (docs/api/questions.md)
+    Route::post('questions/review', QuestionReviewController::class);
     Route::apiResource('questions', QuestionController::class)->except('update');
     Route::patch('questions/{question}', [QuestionController::class, 'update']);
 
@@ -87,4 +95,21 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::patch('revision/schedules/{schedule}', [ScheduleController::class, 'update']);
     Route::delete('revision/schedules/{schedule}', [ScheduleController::class, 'destroy']);
     Route::get('revision/logs', [RevisionLogController::class, 'index']);
+
+    // AI (docs/api/ai.md). Endpoints that call the model: rate-limited, 503 without a key, 429 over the daily budget.
+    Route::get('ai/usage', UsageController::class);
+    Route::get('ai/conversations', [ConversationController::class, 'index']);
+    Route::post('ai/conversations', [ConversationController::class, 'store']);
+    Route::get('ai/conversations/{conversation}', [ConversationController::class, 'show']);
+    Route::patch('ai/conversations/{conversation}', [ConversationController::class, 'update']);
+    Route::delete('ai/conversations/{conversation}', [ConversationController::class, 'destroy']);
+    Route::get('ai/generations', [GenerationController::class, 'index']);
+    Route::get('ai/generations/{generation}', [GenerationController::class, 'show']);
+
+    Route::middleware(['throttle:ai', 'ai.available'])->group(function () {
+        Route::post('ai/explain', ExplainController::class);
+        Route::post('ai/conversations/{conversation}/messages', [MessageController::class, 'store']);
+        Route::post('ai/generations', [GenerationController::class, 'store']);
+        Route::post('quiz-attempts/{attempt}/ai-grade', AiGradeController::class);
+    });
 });
