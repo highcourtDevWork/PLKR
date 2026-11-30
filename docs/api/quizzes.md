@@ -13,7 +13,8 @@ All endpoints are under `/api/v1` and need `auth:sanctum`. Quizzes and attempts 
 3. **Submit**:
    - Choice questions are graded automatically, all-or-nothing: the selected set must equal the correct set.
    - Unanswered questions score 0.
-   - Written answers (short, long, coding) wait for **self-grading**: the user compares their answer with the expected answer and scores it 0, 0.5 or 1. AI grading comes in Phase 7.
+   - Written answers (short, long, coding) wait for **self-grading**: the user compares their answer with the expected answer and scores it 0, 0.5 or 1.
+   - Or the user asks for **AI grading** (Phase 7, queued): every answered written answer still without a score gets 0, 0.5 or 1 and Markdown feedback (`graded_by: "ai"`). A self-grade later overrides an AI grade; the AI feedback stays.
 4. **Status:** `in_progress` → `submitted` (written answers still to grade) → `graded`. Score = sum of answer scores; `max_score` = number of questions.
 
 **Modes:**
@@ -60,7 +61,8 @@ All endpoints are under `/api/v1` and need `auth:sanctum`. Quizzes and attempts 
 ```
 After submission:
 - Each option also has `explanation`.
-- `result` = `{ is_correct, score (0–1 or null while waiting for self-grading), graded_by (auto|self), correct_option_ids, expected_answer, explanation, references }`.
+- `result` = `{ is_correct, score (0–1 or null while waiting for a grade), graded_by (auto|self|ai|null), ai_feedback (Markdown or null), correct_option_ids, expected_answer, explanation, references }`.
+- `ai_feedback` is set by AI grading and kept when the user then self-grades (so `graded_by: "self"` may come with feedback). Render it sanitized.
 
 ## Endpoints
 | Method | Path | Body / query | Success | Notes |
@@ -75,7 +77,8 @@ After submission:
 | GET | `/quiz-attempts/{id}` | – | 200 QuizAttemptDetail | Submits the attempt first if its time is up |
 | PUT | `/quiz-attempts/{id}/answers/{question}` | `selected_option_ids[]` (choice) or `answer_text` (≤ 100 000, written) | 200 `{ data: { question_id, selected_option_ids, answer_text, answered_at } }` | **409** once submitted or after the time limit; 404 if the question isn't in the attempt; 422 for options of another question or more than one option on single choice / true-false. An empty answer clears it |
 | POST | `/quiz-attempts/{id}/submit` | – | 200 QuizAttemptDetail | 409 if already submitted |
-| POST | `/quiz-attempts/{id}/answers/{question}/self-grade` | `score`* (`0`, `0.5` or `1`) | 200 QuizAttemptDetail | Only after submission, only for answered written questions (else 409); can be changed later |
+| POST | `/quiz-attempts/{id}/answers/{question}/self-grade` | `score`* (`0`, `0.5` or `1`) | 200 QuizAttemptDetail | Only after submission, only for answered written questions (else 409); can be changed later, and overrides an AI grade |
+| POST | `/quiz-attempts/{id}/ai-grade` | – | **202** AiGeneration (`kind: "evaluation"`, `subject_type: "quiz_attempt"`, `subject_id`: the attempt id) | Phase 7, see [ai.md](ai.md). Queues grading of all answered written answers without a score. **409** while in progress ("Submit the quiz before grading your answers."), when none are waiting ("No written answers are waiting for a grade.") or while a grading of this attempt is queued/running ("These answers are already being graded."). AI limits apply (429/503). Poll `GET /ai/generations/{id}`; on `succeeded` refetch the attempt. On `failed` nothing was graded |
 
 **Settings** (saved quizzes and quick quizzes):
 
@@ -93,5 +96,4 @@ After submission:
 
 ## Not yet
 - "Add wrong answers to revision" in the results UI. The API exists since Phase 4: `POST /revision/enroll { question_ids }` ([revision.md](revision.md)).
-- AI grading of written answers (status `grading`): Phase 7.
 - Hand-picked (fixed) quizzes and mixed scopes across paths: future.

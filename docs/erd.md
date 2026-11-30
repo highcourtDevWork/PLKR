@@ -385,7 +385,7 @@ Indexes: `(user_id, status)`, `(user_id, started_at)` (history order), `(quiz_id
 An expired attempt is submitted (`timed_out`, `submitted_at = expires_at`) the next time it is opened or answered, so no scheduler is needed.
 
 ### user_answers
-`quiz_attempt_id` FK (C), `question_id` FK (C), `position` SMALLINT, `selected_option_ids` JSON NULL, `answer_text` MEDIUMTEXT NULL, `is_correct` BOOL NULL, `score` DECIMAL(5,4) NULL (0–1), `graded_by` VARCHAR(16) NULL (auto, self; ai in Phase 7), `answered_at` DATETIME NULL.
+`quiz_attempt_id` FK (C), `question_id` FK (C), `position` SMALLINT, `selected_option_ids` JSON NULL, `answer_text` MEDIUMTEXT NULL, `is_correct` BOOL NULL, `score` DECIMAL(5,4) NULL (0–1), `graded_by` VARCHAR(16) NULL (auto, self, ai), `ai_feedback` TEXT NULL (Phase 7), `answered_at` DATETIME NULL.
 Constraints: **UNIQUE `(quiz_attempt_id, question_id)`**; index `(question_id)`.
 Rows are created at attempt start, which freezes the question set and order. `selected_option_ids` is JSON because it is always read and written as a unit and is small.
 `question_id` cascades instead of restricting: deleting a user removes their questions and their attempts in one statement, and MySQL doesn't order those cascades. Questions are otherwise only soft-deleted, so answers keep pointing at them (the relation loads trashed questions).
@@ -437,12 +437,15 @@ Index `(user_id, kind, created_at)`.
 Index `(user_id, updated_at)`.
 
 ### ai_messages (append-only, `created_at` only)
-`ai_conversation_id` FK (C), `role` VARCHAR(16), `content` MEDIUMTEXT, `input_tokens` / `output_tokens` INT NULL, `meta` JSON NULL (cited note ids, finish reason).
-Index `(ai_conversation_id, id)`.
+`ai_conversation_id` FK (C), `role` VARCHAR(16) (user, assistant), `content` MEDIUMTEXT, `input_tokens` / `output_tokens` INT UNSIGNED NULL (set on assistant messages), `meta` JSON NULL (finish reason, model, prompt version; cited note ids in Ph 10).
+Index `(ai_conversation_id, id)`. A conversation's `updated_at` is touched with every message, so the daily budget sums messages through `ai_conversations (user_id, updated_at)` (soft-deleted conversations included).
 
-### ai_generations (queued AI jobs)
-`user_id` FK (C), `kind` VARCHAR(32) (questions, notes, flashcards, examples, evaluation, interview_report, feynman_eval), `topic_id` FK (N) NULL, `subject_type` / `subject_id` NULL (e.g. the user_answer being evaluated), `params` JSON, `status` VARCHAR(16) (queued, running, succeeded, failed), `output` JSON NULL, `error` TEXT NULL, `provider`, `model`, `input_tokens`, `output_tokens`, `completed_at` NULL.
-Index `(user_id, status, created_at)`, `(user_id, created_at)` for the daily token budget.
+### ai_generations (AI work and its result)
+`user_id` FK (C), `kind` VARCHAR(32) (questions, notes, flashcards, examples, explain, evaluation; interview_report, feynman_eval later), `topic_id` FK (N) NULL, `subject_type` / `subject_id` NULL (`quiz_attempt` for an evaluation, which grades a whole attempt's written answers), `params` JSON (validated params + `prompt` version), `status` VARCHAR(16) (queued, running, succeeded, failed), `output` JSON NULL (created ids), `error` TEXT NULL, `provider` VARCHAR(32), `model` VARCHAR(64), `input_tokens` / `output_tokens` INT UNSIGNED default 0, `completed_at` NULL.
+Index `(user_id, status, created_at)`, `(user_id, created_at)` for the list and the daily token budget.
+`explain` rows record the synchronous `POST /ai/explain` (status succeeded at once) so its tokens count and the prompt version is kept.
+
+Phase 7 also added `questions.ai_generation_id` (FK (N)) and `user_answers.ai_feedback` TEXT NULL (Markdown from AI grading; kept when the user overrides with a self-grade).
 
 ## Transactions (where they're required)
 | Operation | Tables written atomically |
@@ -450,7 +453,9 @@ Index `(user_id, status, created_at)`, `(user_id, created_at)` for the daily tok
 | Record review | revision_schedules (update, row locked), revision_logs (insert), study_days (upsert, from Phase 6) |
 | Start quiz attempt | quiz_attempts + N × user_answers |
 | Submit attempt / auto-grade | user_answers, quiz_attempts, study_days |
-| Approve AI questions (batch) | questions (status), question_options |
+| Approve AI questions (batch) | questions (status) |
+| AI generation result | all created questions + options, or flashcards + revision_schedules (nothing when any item is invalid) |
+| AI grading of an attempt | user_answers (rows locked), quiz_attempts |
 | Create question with options | questions + question_options |
 | Delete learning path | soft-delete path, modules, topics (cascade in service) |
 | Introduce daily vocabulary | user_vocabulary + flashcards + revision_schedules |

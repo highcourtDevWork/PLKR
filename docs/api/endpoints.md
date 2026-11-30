@@ -47,15 +47,14 @@ All paths are relative to `/api/v1`. Conventions are in [README.md](README.md). 
 | GET / PATCH / DELETE | `/notes/{note}` | |
 | POST | `/notes/{note}/flashcards` | **Ph 4, built** ([revision.md](revision.md)). `{ cards: [{front, back, hint}] }` (1–50); filed under the note topic and enrolled |
 
-## Questions (Ph 3, built; exact contract in [questions.md](questions.md); AI review Ph 7)
+## Questions (Ph 3, built; AI review Ph 7, built; exact contract in [questions.md](questions.md))
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/questions` | `filter[topic_id|module_id|learning_path_id]`, `filter[type]`, `filter[category]`, `filter[difficulty]`, `filter[status]`, `filter[source]`, `filter[owner]`, `filter[tag_id]`, `filter[q]`; `options_count` instead of options; archived hidden by default |
+| GET | `/questions` | `filter[topic_id|module_id|learning_path_id]`, `filter[type]`, `filter[category]`, `filter[difficulty]`, `filter[status]`, `filter[source]`, `filter[ai_generation_id]`, `filter[owner]`, `filter[tag_id]`, `filter[q]`; `options_count` instead of options; archived and rejected hidden by default. Review queue = `filter[status]=pending_review` |
 | POST | `/questions` | With `options[]` in one transaction |
 | GET / PATCH / DELETE | `/questions/{question}` | GET includes options with `is_correct`; PATCH replaces options when sent |
 | POST | `/questions/{question}/revision` | **Ph 4, built** ([revision.md](revision.md)). Add to revision; 201 added, 200 already enrolled |
-| GET | `/questions/review-queue` | **Ph 7.** AI-generated `pending_review` questions |
-| POST | `/questions/review` | **Ph 7.** `{ approve: [ids], reject: [ids] }` (batch, transactional) |
+| POST | `/questions/review` | **Ph 7, built.** `{ approve: [ids], reject: [ids] }` own `pending_review` questions (batch, transactional) |
 
 ## Revision (Ph 4, built; exact contract in [revision.md](revision.md))
 | Method | Path | Notes |
@@ -82,8 +81,9 @@ All paths are relative to `/api/v1`. Conventions are in [README.md](README.md). 
 | GET | `/quiz-attempts` | History: `filter[status]`, `filter[quiz_id]`, `sort=-started_at` |
 | GET | `/quiz-attempts/{attempt}` | During the attempt: questions + saved answers + `server_now`. After submission: plus `result` per question. An expired attempt is submitted first |
 | PUT | `/quiz-attempts/{attempt}/answers/{question}` | Save an answer (409 once submitted or after `expires_at` + 5 s) |
-| POST | `/quiz-attempts/{attempt}/submit` | Auto-grades choice answers; written answers wait for self-grading (status `submitted`). AI grading (status `grading`) in Ph 7 |
-| POST | `/quiz-attempts/{attempt}/answers/{question}/self-grade` | `{ score: 0 \| 0.5 \| 1 }` for written answers |
+| POST | `/quiz-attempts/{attempt}/submit` | Auto-grades choice answers; written answers wait for self- or AI grading (status `submitted`) |
+| POST | `/quiz-attempts/{attempt}/answers/{question}/self-grade` | `{ score: 0 \| 0.5 \| 1 }` for written answers; overrides an AI grade |
+| POST | `/quiz-attempts/{attempt}/ai-grade` | **Ph 7, built** ([ai.md](ai.md)). Queues AI grading of the ungraded written answers → 202 generation (`kind: evaluation`) |
 
 ## Dashboard, progress & goals (Ph 6)
 | Method | Path | Notes |
@@ -96,16 +96,18 @@ All paths are relative to `/api/v1`. Conventions are in [README.md](README.md). 
 | GET / POST | `/goals` | |
 | PATCH / DELETE | `/goals/{goal}` | |
 
-## AI (Ph 7, KB Q&A Ph 10)
+## AI (Ph 7, built; exact contract in [ai.md](ai.md); KB Q&A Ph 10)
+Endpoints that call the model are rate-limited per user (429), return 503 without a provider key and 429 over the daily token budget.
+
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/ai/explain` | `{ topic_id or text, level: eli5|beginner|intermediate|advanced, save_as_note? }` (sync) |
-| GET / POST | `/ai/conversations` | `purpose`, optional context topic or note |
-| GET / DELETE | `/ai/conversations/{conversation}` | With messages (paginated, newest last) |
-| POST | `/ai/conversations/{conversation}/messages` | Send a user turn → assistant reply (sync, throttled). `use_knowledge_base` flag (Ph 10) |
-| POST | `/ai/generations` | `{ kind: questions|notes|flashcards|examples, topic_id, params }` → 202 |
-| GET | `/ai/generations` · `/ai/generations/{generation}` | Status, output summary, created ids |
-| GET | `/ai/usage` | Today's tokens vs budget |
+| POST | `/ai/explain` | `{ topic_id and/or text, level: eli5|beginner|intermediate|advanced, save_as_note? }` (sync) → `{ explanation, note, generation_id, … }` |
+| GET / POST | `/ai/conversations` | `purpose: assistant|explain|tutor`, optional context topic or note; list sorted by last activity |
+| GET / PATCH / DELETE | `/ai/conversations/{conversation}` | GET includes the newest 100 messages, oldest first; PATCH renames; DELETE soft-deletes |
+| POST | `/ai/conversations/{conversation}/messages` | Send a user turn → both messages (sync, throttled). `use_knowledge_base` flag (Ph 10) |
+| POST | `/ai/generations` | `{ kind: questions|notes|flashcards|examples, topic_id, params }` → 202 generation |
+| GET | `/ai/generations` · `/ai/generations/{generation}` | Status, params, output (created ids), error, tokens |
+| GET | `/ai/usage` | `configured`, provider, model, today's tokens vs budget, `resets_at` |
 
 ## Interviews (Ph 8)
 | Method | Path | Notes |

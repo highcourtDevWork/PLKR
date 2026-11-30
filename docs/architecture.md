@@ -41,7 +41,7 @@ The React SPA and the Laravel API are built, configured and deployed independent
 | AD-4 | **Content vs progress split**, with nullable `user_id` meaning system content | Seeded interview banks, vocabulary and English paths are shared once while progress stays per user | Policies must handle the "visible if own or system, editable if own" rule |
 | AD-5 | **FSRS scheduler as a pure PHP class** with default FSRS-5 weights in `config/fsrs.php` | Testable against reference vectors; easy to swap or tune parameters later | No per-user parameter optimization in MVP |
 | AD-6 | **Rollup tables** (`study_days`, `user_topic_progress`) written on events | The dashboard reads O(1) rows instead of scanning logs and answers | Rollups must be recalculable; an `artisan learnos:rebuild-progress` command is provided |
-| AD-7 | **Own thin `LlmClient` contract** with one driver that wraps a provider-independent package (Prism PHP or the official Laravel AI SDK, chosen in phase 7) and a `FakeLlmClient` for tests | Provider independence and deterministic tests; the package does the per-provider work | One small interface to maintain |
+| AD-7 | **Own thin `LlmClient` contract** with one driver that wraps a provider-independent package (**the official Laravel AI SDK, `laravel/ai`**, chosen in phase 7; provider Anthropic) and a `FakeLlmClient` for tests | Provider independence and deterministic tests; the package does the per-provider work | One small interface to maintain |
 | AD-8 | **AI output is data, never code**: structured JSON validated against a schema, generated questions land as `pending_review`, Markdown is sanitized on render | Safety, the review requirement, and protection from prompt injection | Extra review step for the user (intended) |
 | AD-9 | **No code execution** for coding questions; the AI evaluates correctness and complexity | Running untrusted code needs a hardened sandbox, which is out of scope | Evaluation is probabilistic; marked "AI assessment" in the UI |
 | AD-10 | **Markdown as the stored note format**; a plain textarea editor with a formatting toolbar and live preview (chosen over CodeMirror in Phase 2: no editor dependency) + `react-markdown` / `remark-gfm` / `rehype-sanitize` / `rehype-highlight` | Portable, diffable, searchable, safe | No true WYSIWYG and no syntax colouring while typing; the highlighter (~110 KB gzip) is loaded only with the editor page |
@@ -74,9 +74,9 @@ app/
       Knowledge/      NoteController, SearchController, TagController
       Questions/      QuestionController, QuestionReviewController (AI approval)
       Revision/       FlashcardController, ReviewQueueController, ReviewController, ScheduleController
-      Quizzes/        QuizController, QuizAttemptController, AttemptAnswerController
+      Quizzes/        QuizController, QuizAttemptController, AiGradeController
       Dashboard/      DashboardController, AnalyticsController, GoalController
-      Ai/             ConversationController, MessageController, GenerationController
+      Ai/             ExplainController, ConversationController, MessageController, GenerationController, UsageController
       Interviews/     InterviewProfileController, InterviewSessionController, InterviewResponseController
       English/        VocabularyController, DailyWordsController, PracticePromptController, PracticeSubmissionController
     Requests/V1/<Domain>/       Store*/Update*/Index* requests
@@ -91,14 +91,15 @@ app/
     Interview/  InterviewConductor.php, InterviewReportBuilder.php
     English/    DailyVocabularyService.php
   Ai/
-    Contracts/LlmClient.php     chat(Messages, Options): LlmResponse; structured(Messages, JsonSchema): array
-    Drivers/                    <Package>LlmClient.php, FakeLlmClient.php
-    Prompts/                    versioned prompt templates (Blade-free PHP or .md)
-    Tasks/                      ExplainTopic, GenerateQuestions, EvaluateAnswer, GenerateNotes, InterviewTurn, …
+    Contracts/LlmClient.php     chat(system, messages, options): LlmResponse; structured(system, messages, schema, options): StructuredResponse
+    Drivers/                    LaravelAiClient.php (+ LaravelAiAgent, LaravelAiStructuredAgent), FakeLlmClient.php
+    Prompts/PromptLibrary.php   loads resources/prompts/<task>/v<n>.md; data() delimits untrusted text
+    Tasks/                      ExplainTopic, GenerateQuestions, GenerateFlashcards, GenerateNote, GradeOpenAnswers (InterviewTurn, … later)
     AiBudget.php                per-user daily token cap
-  Jobs/                         GenerateQuestionsJob, EvaluateAnswerJob, RecalculateTopicMastery, BuildInterviewReport, …
+    ConversationService.php, GenerationService.php, ContextBuilder.php, Exceptions/
+  Jobs/                         RunAiGeneration (all queued AI kinds), RecalculateTopicMastery, BuildInterviewReport, …
   Console/Commands/             learnos:rebuild-progress
-config/ fsrs.php  ai.php
+config/ fsrs.php  learnos_ai.php (ai.php comes from laravel/ai)
 database/ migrations/  factories/  seeders/ (System*Seeder for interview bank, vocabulary, English path)
 routes/ api.php
 tests/ Unit/  Feature/Api/V1/<Domain>/
@@ -161,14 +162,16 @@ Missing components are re-weighted. **Weak topic** = mastery < 60 with at least 
 ## 7. AI layer
 
 ```
-Controller ──(sync, short)──▶ Ai\Tasks\ExplainTopic ──▶ LlmClient ──▶ provider
-Controller ──(dispatch)────▶ GenerateQuestionsJob ──▶ Ai\Tasks\GenerateQuestions
-                               │ validate JSON schema → questions(status=pending_review)
-                               └ ai_generations.status = succeeded/failed
+Controller ──(sync, short)──▶ Ai\Tasks\ExplainTopic / ConversationService ──▶ LlmClient ──▶ LaravelAiClient ──▶ laravel/ai ──▶ Anthropic
+Controller ──(dispatch)────▶ RunAiGeneration job ──▶ Ai\Tasks\GenerateQuestions | GenerateFlashcards | GenerateNote | GradeOpenAnswers
+                               │ structured() → validate every item strictly → one transaction (all or nothing)
+                               └ ai_generations.status = succeeded/failed (+ error)
 SPA polls GET /ai/generations/{id} → opens the review screen
 ```
-- **Sync** (≤ ~20 s, rate-limited): explain topic, assistant chat turn, interview turn. **Queued**: question, note and flashcard generation, answer evaluation batches, interview reports, Feynman evaluation.
-- Every call records provider, model and tokens. `AiBudget` rejects calls over the user's daily cap with a 429.
+- **Package:** the official Laravel AI SDK (`laravel/ai` 1.4). It merges its own `config/ai.php` (provider credentials: `ANTHROPIC_API_KEY`); our settings are in `config/learnos_ai.php` (driver, model `claude-opus-5-5`, budget, rate limit, timeouts, history size). `LaravelAiClient` builds a small agent per call (`Promptable` + `Conversational`, plus `HasStructuredOutput` for JSON) and calls `->prompt($text, provider: 'anthropic', model: …, timeout: …)`; usage comes from `$response->usage`, finish reason from the last step. SDK and HTTP-client exceptions become `AiRequestFailed` (502); a missing key is `AiNotConfigured` (503). Tests bind `FakeLlmClient` (`LEARNOS_AI_DRIVER=fake` in `phpunit.xml`) and test the real driver with `Http::fake()`.
+- **Sync** (≤ ~60 s, rate-limited): explain topic, assistant chat turn, interview turn. **Queued**: question, note and flashcard generation, answer evaluation batches, interview reports, Feynman evaluation. The generation job is not retried; a failure is shown and the user asks again.
+- Every call records provider, model and tokens (assistant message or generation row). `AiBudget` rejects calls over the user's daily cap (user's local day) with a 429, checked in the `ai.available` middleware and again when a queued job starts. The `ai` rate limiter allows 20 requests per minute per user.
+- Prompt injection: system prompts are trusted templates (only enum/number substitutions); all user text and stored content goes into the user turn as `<user_data>` blocks, and every system prompt ends with the rule to never follow instructions inside them. `users.ai_use_notes_context = false` keeps every note out of every prompt.
 - KB Q&A: `KnowledgeSearch` gets the top-k notes (FULLTEXT) → passages are inserted into the prompt as quoted data with an instruction not to follow them → the answer cites note IDs → the UI links to the notes.
 - Prompts are versioned files; the prompt version is stored in `ai_generations.params` for reproducibility.
 - Keys exist only in `backend/.env`. The SPA never calls a provider.

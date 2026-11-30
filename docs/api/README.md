@@ -38,6 +38,8 @@ Errors:
 | 419 | CSRF token mismatch (SPA refreshes the cookie and retries once) |
 | 422 | Validation failed (`errors` keyed by field) |
 | 429 | Rate limit or AI daily budget exceeded (`retry_after` when known) |
+| 502 | AI provider error or timeout (`{ "message": "AI request failed." }`) |
+| 503 | AI is not configured (no provider key) |
 
 ## Lists
 - Pagination: `?page=2&per_page=20` (default 20, max 100).
@@ -51,4 +53,4 @@ Errors:
 - IDs are integers. Enum values are lowercase snake_case strings.
 - `user_id` is never accepted from the client. System content has `"is_system": true` and `"can_edit": false`.
 - Nested routes are scope-bound: a child that doesn't belong to its parent returns 404.
-- Async work returns `202 Accepted` with `{ "data": { "generation_id": 41, "status": "queued" } }`; poll `GET /ai/generations/41`.
+- Async work returns `202 Accepted` with the generation, `{ "data": { "id": 41, "status": "queued", … } }`; poll `GET /ai/generations/41` (see [ai.md](ai.md)).
