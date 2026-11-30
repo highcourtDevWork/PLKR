@@ -5,7 +5,7 @@ Status: **Approved 2026-11-27** · Source spec: [requirements.md](requirements.m
 ## Approved decisions (2026-11-27)
 1. First release = phases 0–7. Interview prep, English, and Assistant+ (the AI assistant over your own notes, phase 10) follow.
 2. **Multi-user with open registration** (can be switched off by config).
-3. AI provider: to be decided at the start of phase 7. Design stays provider-independent.
+3. AI provider: **Anthropic Claude** for the first driver (decided 2026-11-30). Design stays provider-independent; the driver is chosen by config.
 4. Coding questions are evaluated by AI only; no code execution.
 5. Notes are stored as Markdown, with a toolbar and live preview.
 

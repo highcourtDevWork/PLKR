@@ -63,8 +63,9 @@ All errors are reported on the `options` key. On PATCH, the rules apply to the t
 
 `GET /search` now also returns `questions: [{ id, type, difficulty, excerpt }]` (own and system, not archived; see [notes.md](notes.md#search)). `GET /topics/{id}` includes `questions_count` (own + system, not archived).
 
+`POST /questions/{id}/revision` (add to spaced repetition) and the bulk `POST /revision/enroll` are documented in [revision.md](revision.md) (Phase 4).
+
 `*` = required. Errors follow [README.md](README.md): 401, 403 (system bank), 404 (not visible), 422 (`errors` per field), 400 (unknown filter/sort).
 
 ## Not yet
-- `POST /questions/{id}/revision` (add to spaced repetition): Phase 4.
 - `GET /questions/review-queue` and `POST /questions/review` (AI-generated questions): Phase 7.

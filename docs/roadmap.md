@@ -4,7 +4,7 @@ Each phase follows the per-phase checklist in `CLAUDE.md` and ends with: tests g
 
 **MVP = Phases 0–7.**
 
-**Build order (changed 2026-11-30):** 0, 1, 2, 3, **5**, then 4. Quizzes don't depend on the revision engine; the quiz feature "add misses to revision" and `POST /questions/{id}/revision` are added in Phase 4.
+**Build order (changed 2026-11-30):** 0, 1, 2, 3, **5**, 4, then **7, 8, 9** before 6. Quizzes don't depend on the revision engine; "add misses to revision" and `POST /questions/{id}/revision` arrived in Phase 4. Because Phase 6 comes later, Phase 4 does not write `study_days` yet; Phase 6 adds that write (and the quiz one) in `ProgressRecorder`.
 
 | Phase | Name | Modules | Tables | Deliverables | Exit criteria |
 |---|---|---|---|---|---|

@@ -349,10 +349,11 @@ Indexes: `(user_id, topic_id)`.
 | Column | Type | Notes |
 |---|---|---|
 | user_id | FK (C) | |
-| flashcard_id | FK→flashcards NULL | exactly one of flashcard_id / question_id |
-| question_id | FK→questions NULL | |
+| flashcard_id | FK→flashcards (C) NULL | exactly one of flashcard_id / question_id |
+| question_id | FK→questions (C) NULL | |
 | topic_id | FK→topics (N) NULL | **Denormalized** copy of the item's topic so weak-topic aggregation avoids a two-way join |
 | state | TINYINT | 0 new, 1 learning, 2 review, 3 relearning |
+| step | TINYINT UNSIGNED | current learning step (0-based) while learning/relearning; added in Phase 4 because Hard repeats the current step and Good advances it |
 | stability | DOUBLE NULL | FSRS S (days) |
 | difficulty | DOUBLE NULL | FSRS D (1–10) |
 | due_at | DATETIME | UTC |
@@ -361,13 +362,17 @@ Indexes: `(user_id, topic_id)`.
 | is_suspended | BOOL | |
 Constraints: **UNIQUE `(user_id, flashcard_id)`**, **UNIQUE `(user_id, question_id)`** (MySQL allows multiple NULLs, so both work), CHECK `(flashcard_id IS NULL) <> (question_id IS NULL)`.
 Indexes: `(user_id, is_suspended, due_at)` for the review queue, `(user_id, topic_id)` for weak topics.
-> MySQL rejects CHECK constraints on columns that have FK *actions* (CASCADE/SET NULL). So the item FKs use RESTRICT, and `ReviewService` removes schedules before an item is force-deleted. Soft deletes are the normal path. Verify this when writing the phase-4 migration.
+> **Verified in Phase 4 (MySQL 9.7):** MySQL only rejects CHECK columns whose FK action *rewrites* them (`ON DELETE SET NULL`, `ON UPDATE CASCADE`: error 3823). `ON DELETE CASCADE` is accepted, because it deletes the row rather than changing the column. RESTRICT would block account deletion (error 1451: the user's cards and questions cascade before their schedules). So the item FKs use `ON DELETE CASCADE`, and the CHECK is kept (`revision_schedules_one_item_check`, added with `ALTER TABLE`). Soft deletes remain the normal path. Schedules of soft-deleted items, items on deleted topics, and non-approved questions are filtered out (`RevisionSchedule::active()`).
+>
+> **Cascade-order bug:** MySQL 9's SQL-layer foreign keys (`innodb_native_foreign_keys=OFF`, the default in 9.x) leave orphaned schedules when a user is deleted. Schedules are reachable three ways (user, flashcard, question) and have logs one level below. So `User::deleting` deletes the user's schedules first, which cascades their logs, and account deletion runs in a transaction. This is covered by a feature test.
+
+Filtering: the queue, the schedule list, the counts and the forecast all start with `user_id, is_suspended = 0, due_at` on the composite index. `EXPLAIN` picks `revision_schedules_user_id_is_suspended_due_at_index` (range), and a feature test checks this.
 
 Why not a polymorphic `reviewable_type/id`? Two typed FKs keep referential integrity and use plain indexes; there are only two reviewable types (vocabulary is reviewed as flashcards).
 
 ### revision_logs (append-only, `reviewed_at` only, no updated_at)
-`user_id` FK (C), `revision_schedule_id` FK (C), `rating` TINYINT (1 Again, 2 Hard, 3 Good, 4 Easy = the confidence rating), `source` VARCHAR(16) (review, quiz), `state_before` TINYINT, `stability_before`/`stability_after` DOUBLE, `difficulty_before`/`difficulty_after` DOUBLE, `retrievability` DOUBLE NULL (R at review time), `elapsed_days` DOUBLE, `scheduled_days` DOUBLE, `duration_ms` INT UNSIGNED, `reviewed_at` DATETIME.
-Indexes: `(user_id, reviewed_at)`, `(revision_schedule_id, reviewed_at)`.
+`user_id` FK (C), `revision_schedule_id` FK (C), `rating` TINYINT (1 Again, 2 Hard, 3 Good, 4 Easy = the confidence rating), `source` VARCHAR(16) (review, quiz), `state_before` TINYINT, `stability_before` DOUBLE NULL / `stability_after` DOUBLE, `difficulty_before` DOUBLE NULL / `difficulty_after` DOUBLE (before = NULL for a new item), `retrievability` DOUBLE NULL (R at review time), `elapsed_days` DOUBLE, `scheduled_days` DOUBLE, `duration_ms` INT UNSIGNED, `reviewed_at` DATETIME.
+Indexes: `(user_id, reviewed_at)`, `(revision_schedule_id, reviewed_at)`. Daily limits count today's logs by `state_before` (new = introduced, review = reviews) over `(user_id, reviewed_at)`.
 
 ### quizzes (SD)
 `user_id` FK (C), `title` VARCHAR(150), `scope_type` VARCHAR(32) (topic, module, learning_path), `scope_id` BIGINT (path, module or topic id; checked for visibility when the quiz is saved and when questions are picked), `mode` VARCHAR(16) (practice, assessment), `question_count` SMALLINT, `time_limit_seconds` INT NULL, `config` JSON NULL (`difficulty_min`, `difficulty_max`, `types`).
@@ -442,7 +447,7 @@ Index `(user_id, status, created_at)`, `(user_id, created_at)` for the daily tok
 ## Transactions (where they're required)
 | Operation | Tables written atomically |
 |---|---|
-| Record review | revision_schedules (update), revision_logs (insert), study_days (upsert) |
+| Record review | revision_schedules (update, row locked), revision_logs (insert), study_days (upsert, from Phase 6) |
 | Start quiz attempt | quiz_attempts + N × user_answers |
 | Submit attempt / auto-grade | user_answers, quiz_attempts, study_days |
 | Approve AI questions (batch) | questions (status), question_options |

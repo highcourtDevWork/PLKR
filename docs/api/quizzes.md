@@ -92,6 +92,6 @@ After submission:
 `*` = required. Errors follow [README.md](README.md): 401, 404 (not yours), 409 (attempt closed), 422 (`errors` per field), 400 (unknown filter/sort).
 
 ## Not yet
-- "Add wrong answers to revision": Phase 4.
+- "Add wrong answers to revision" in the results UI. The API exists since Phase 4: `POST /revision/enroll { question_ids }` ([revision.md](revision.md)).
 - AI grading of written answers (status `grading`): Phase 7.
 - Hand-picked (fixed) quizzes and mixed scopes across paths: future.

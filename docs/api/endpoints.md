@@ -27,7 +27,7 @@ All paths are relative to `/api/v1`. Conventions are in [README.md](README.md). 
 | PATCH / DELETE | `/modules/{module}` | |
 | POST | `/modules/{module}/topics` | `parent_id` optional (depth ≤ 2) |
 | POST | `/modules/{module}/topics/reorder` | `{ ids }` of one sibling group |
-| GET / PATCH / DELETE | `/topics/{topic}` | GET includes breadcrumb, progress, subtopics, own `resources_count` and `notes_count`, visible `questions_count`. The card count arrives with Ph 4 |
+| GET / PATCH / DELETE | `/topics/{topic}` | GET includes breadcrumb, progress, subtopics, own `resources_count` and `notes_count`, visible `questions_count` and `flashcards_count` |
 | PUT | `/topics/{topic}/progress` | `{ status }` (manual completion; mastery is computed) |
 | GET / POST | `/topics/{topic}/resources` | Own resources only |
 | PATCH / DELETE | `/resources/{resource}` | |
@@ -45,7 +45,7 @@ All paths are relative to `/api/v1`. Conventions are in [README.md](README.md). 
 | GET | `/notes` | `filter[topic_id]`, `filter[kind]`, `filter[tag_id]`, `filter[q]`, `filter[pinned]`; `sort=-updated_at\|created_at\|title`; pinned first; `excerpt` instead of `body` |
 | POST | `/notes` | `tag_ids[]` |
 | GET / PATCH / DELETE | `/notes/{note}` | |
-| POST | `/notes/{note}/flashcards` | **Ph 4.** Create cards from a note (manual list in body) |
+| POST | `/notes/{note}/flashcards` | **Ph 4, built** ([revision.md](revision.md)). `{ cards: [{front, back, hint}] }` (1–50); filed under the note topic and enrolled |
 
 ## Questions (Ph 3, built; exact contract in [questions.md](questions.md); AI review Ph 7)
 | Method | Path | Notes |
@@ -53,22 +53,25 @@ All paths are relative to `/api/v1`. Conventions are in [README.md](README.md). 
 | GET | `/questions` | `filter[topic_id|module_id|learning_path_id]`, `filter[type]`, `filter[category]`, `filter[difficulty]`, `filter[status]`, `filter[source]`, `filter[owner]`, `filter[tag_id]`, `filter[q]`; `options_count` instead of options; archived hidden by default |
 | POST | `/questions` | With `options[]` in one transaction |
 | GET / PATCH / DELETE | `/questions/{question}` | GET includes options with `is_correct`; PATCH replaces options when sent |
-| POST | `/questions/{question}/revision` | **Ph 4.** Add to the revision queue |
+| POST | `/questions/{question}/revision` | **Ph 4, built** ([revision.md](revision.md)). Add to revision; 201 added, 200 already enrolled |
 | GET | `/questions/review-queue` | **Ph 7.** AI-generated `pending_review` questions |
 | POST | `/questions/review` | **Ph 7.** `{ approve: [ids], reject: [ids] }` (batch, transactional) |
 
-## Revision (Ph 4)
+## Revision (Ph 4, built; exact contract in [revision.md](revision.md))
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/flashcards` | `filter[topic_id]`, `filter[q]`, `filter[tag]` |
-| POST | `/flashcards` | Also creates a revision schedule (state new) |
-| GET / PATCH / DELETE | `/flashcards/{card}` | |
-| GET | `/revision/queue` | `?limit=50&topic_id=&learning_path_id=`. Due + new (respects daily limits), interleaved. Each item includes its schedule + forgetting risk |
-| POST | `/revision/reviews` | `{ schedule_id, rating 1-4, duration_ms, answer? }` → updated schedule + next due |
-| GET | `/revision/schedules` | Browse the user's scheduled items with `filter[state]`, `filter[risk]`, `sort=due_at` |
-| PATCH | `/revision/schedules/{schedule}` | `{ is_suspended }`, reset |
-| GET | `/revision/logs` | History: `filter[from]`, `filter[to]`, `filter[topic_id]` |
-| GET | `/revision/forecast` | Due counts per day for the next 30 days |
+| GET | `/flashcards` | Own + system. `filter[topic_id]`, `filter[note_id]`, `filter[q]`; `sort=created_at\|updated_at`. Each card has the user's `schedule` or null |
+| POST | `/flashcards` | Also creates a revision schedule (state new, due now) |
+| GET / PATCH / DELETE | `/flashcards/{card}` | System cards are read-only (403) |
+| POST | `/revision/enroll` | `{ question_ids?, flashcard_ids? }` (≤ 100 each) → `{ enrolled, already_enrolled }`. For "add wrong answers to revision" after a quiz |
+| GET | `/revision/queue` | `?limit=50&topic_id=\|learning_path_id=`. Learning steps first, then due reviews + new items (daily limits per local day) interleaved across topics. Each item: schedule with forgetting risk, content (no answers for choice questions), `projections` per rating. `meta.counts { due, new, total }`, `next_due_at` |
+| POST | `/revision/reviews` | `{ schedule_id, rating 1-4, duration_ms, answer? }` → updated schedule + applied rating; for questions the answer reveal. A wrong choice answer forces Again. 409 if suspended |
+| GET | `/revision/summary` | `{ due_now, new_available }` for the sidebar badge |
+| GET | `/revision/schedules` | `filter[state]`, `filter[risk]`, `filter[type]`, `filter[topic_id]`, `filter[is_suspended]`; `sort=due_at\|-last_reviewed_at` |
+| PATCH | `/revision/schedules/{schedule}` | `{ is_suspended?, reset? }` |
+| DELETE | `/revision/schedules/{schedule}` | Remove the item from revision (logs go with it) |
+| GET | `/revision/logs` | History: `filter[from]`, `filter[to]` (local dates), `filter[topic_id]` |
+| GET | `/revision/forecast` | Due counts per local day for the next 30 days (overdue on day 0) |
 
 ## Quizzes (Ph 5, built; exact contract in [quizzes.md](quizzes.md))
 | Method | Path | Notes |

@@ -140,7 +140,8 @@ src/
 - Retrievability `R(t) = (1 + F · t/S)^C` with `C = −0.5`, `F = 19/81` (FSRS-5 power forgetting curve).
 - Next interval `I = (S / F) · (r^(1/C) − 1)` for the user's `desired_retention r`, clamped to [1 day, 36500 days] and fuzzed ±5% for review cards.
 - First rating sets the initial `S0(G)` and `D0(G)`; then the FSRS-5 update rules for D (mean-reversion), recall stability and forget stability. The 19 default weights come from the open-spaced-repetition reference and are pinned in `config/fsrs.php` with a source link.
-- **Short-term learning steps** (1 min, 10 min) for new and relapsed cards before they graduate to day intervals. This is simpler than FSRS-5 same-day stability updates and fine for MVP.
+- **Short-term learning steps** (1 min, 10 min; `step` column) for new and relapsed cards before they graduate to day intervals. Again → first step, Hard → repeat the step, Good → next step or graduate, Easy → graduate. The steps set the *timing*. During a step, S is updated with the FSRS-5 short-term formula `S·e^(w17·(G−3+w18))` and D with the normal update, so graduating with Easy gives a longer first interval than Good.
+- Review intervals are kept strictly increasing Hard < Good < Easy. Fuzz is deterministic per schedule and rep count, so the projected intervals shown before a review match what is scheduled.
 - Signature: `schedule(CardState $state, Rating $rating, CarbonImmutable $now, float $desiredRetention): SchedulingResult` with no I/O.
 - **Forgetting risk** = `1 − R(now)`. Shown as low / medium / high (< 0.1 / < 0.3 / ≥ 0.3).
 - **Question recall:** objective questions are auto-checked; a wrong answer forces rating `Again`; for a correct answer the user picks Hard, Good or Easy.
