@@ -4,6 +4,8 @@ Each phase follows the per-phase checklist in `CLAUDE.md` and ends with: tests g
 
 **MVP = Phases 0–7.**
 
+**Build order (changed 2026-11-30):** 0, 1, 2, 3, **5**, then 4. Quizzes don't depend on the revision engine; the quiz feature "add misses to revision" and `POST /questions/{id}/revision` are added in Phase 4.
+
 | Phase | Name | Modules | Tables | Deliverables | Exit criteria |
 |---|---|---|---|---|---|
 | **0** | Foundation | CORE | users (+ settings cols), Laravel defaults | `git init`; Laravel 13 API scaffold (`install:api`, Sanctum, Fortify headless), Pest, Pint, Larastan; Vite React-TS with Tailwind, Router, Query, Zustand, RHF+Zod, Axios, oxlint (Vite template default), Vitest+RTL+MSW; Vite proxy; error renderer; auth pages; app shell (sidebar, topbar, theme, protected routes); settings page; Commands section in CLAUDE.md | Register → login → see empty dashboard → logout, in both themes; auth feature tests; CSRF/419 flow works |

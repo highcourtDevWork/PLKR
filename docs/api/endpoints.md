@@ -27,7 +27,7 @@ All paths are relative to `/api/v1`. Conventions are in [README.md](README.md). 
 | PATCH / DELETE | `/modules/{module}` | |
 | POST | `/modules/{module}/topics` | `parent_id` optional (depth ≤ 2) |
 | POST | `/modules/{module}/topics/reorder` | `{ ids }` of one sibling group |
-| GET / PATCH / DELETE | `/topics/{topic}` | GET includes breadcrumb, progress, subtopics, own `resources_count` and `notes_count`. Card and question counts arrive with those modules |
+| GET / PATCH / DELETE | `/topics/{topic}` | GET includes breadcrumb, progress, subtopics, own `resources_count` and `notes_count`, visible `questions_count`. The card count arrives with Ph 4 |
 | PUT | `/topics/{topic}/progress` | `{ status }` (manual completion; mastery is computed) |
 | GET / POST | `/topics/{topic}/resources` | Own resources only |
 | PATCH / DELETE | `/resources/{resource}` | |
@@ -37,7 +37,7 @@ All paths are relative to `/api/v1`. Conventions are in [README.md](README.md). 
 |---|---|---|
 | GET / POST | `/tags` | GET returns all own tags with `notes_count` |
 | PATCH / DELETE | `/tags/{tag}` | |
-| GET | `/search?q=` | Notes (FULLTEXT) and topics (title) now; questions join in Ph 3. Top 5 per group |
+| GET | `/search?q=` | Notes and questions (FULLTEXT) and topics (title). Top 5 per group |
 
 ## Notes (Ph 2, built; exact contract in [notes.md](notes.md))
 | Method | Path | Notes |
@@ -47,15 +47,15 @@ All paths are relative to `/api/v1`. Conventions are in [README.md](README.md). 
 | GET / PATCH / DELETE | `/notes/{note}` | |
 | POST | `/notes/{note}/flashcards` | **Ph 4.** Create cards from a note (manual list in body) |
 
-## Questions (Ph 3; AI review Ph 7)
+## Questions (Ph 3, built; exact contract in [questions.md](questions.md); AI review Ph 7)
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/questions` | `filter[topic_id|module_id|learning_path_id]`, `filter[type]`, `filter[category]`, `filter[difficulty]`, `filter[status]`, `filter[source]`, `filter[tag]`, `filter[q]`; `include=options,tags` |
+| GET | `/questions` | `filter[topic_id|module_id|learning_path_id]`, `filter[type]`, `filter[category]`, `filter[difficulty]`, `filter[status]`, `filter[source]`, `filter[owner]`, `filter[tag_id]`, `filter[q]`; `options_count` instead of options; archived hidden by default |
 | POST | `/questions` | With `options[]` in one transaction |
-| GET / PATCH / DELETE | `/questions/{question}` | PATCH replaces options |
-| POST | `/questions/{question}/revision` | Add to the revision queue |
-| GET | `/questions/review-queue` | AI-generated `pending_review` questions |
-| POST | `/questions/review` | `{ approve: [ids], reject: [ids] }` (batch, transactional) |
+| GET / PATCH / DELETE | `/questions/{question}` | GET includes options with `is_correct`; PATCH replaces options when sent |
+| POST | `/questions/{question}/revision` | **Ph 4.** Add to the revision queue |
+| GET | `/questions/review-queue` | **Ph 7.** AI-generated `pending_review` questions |
+| POST | `/questions/review` | **Ph 7.** `{ approve: [ids], reject: [ids] }` (batch, transactional) |
 
 ## Revision (Ph 4)
 | Method | Path | Notes |

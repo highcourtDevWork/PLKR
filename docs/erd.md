@@ -330,15 +330,16 @@ Notes are always private, also on system topics. Deleting a topic (soft) leaves 
 | references | JSON NULL | `[{title,url}]`, read only as a unit |
 | code_language | VARCHAR(32) NULL | coding |
 | starter_code | TEXT NULL | coding |
-| status | VARCHAR(16) | draft, pending_review, approved, rejected, archived |
+| status | VARCHAR(16) | draft, pending_review, approved, rejected, archived (default approved; only approved questions go into quizzes) |
 | source | VARCHAR(16) | manual, ai, seed |
-| ai_generation_id | FK→ai_generations (N) NULL | |
+| ai_generation_id | FK→ai_generations (N) NULL | Added in Phase 7 together with `ai_generations` |
 Indexes: `(topic_id, status, difficulty)`, `(user_id, status, created_at)`, **FULLTEXT `(stem)`**.
+Users may add their own questions to system topics; those stay private. Deleting a topic, module or path through `LearningContentService` soft-deletes its questions, and lists also skip questions whose topic is gone (`whereHas('topic')`).
 
 > The spec lists "scenario / debugging / architecture / interview" as question *types*. They're modelled as `category` because they're independent of answer *format*: a debugging question can be MCQ or long-answer.
 
 ### question_options
-`question_id` FK (C), `body` TEXT, `is_correct` BOOL, `explanation` TEXT NULL, `position` TINYINT. Index `(question_id, position)`. No SD (replaced together with their question).
+`question_id` FK (C), `body` TEXT, `is_correct` BOOL, `explanation` TEXT NULL, `position` TINYINT. Index `(question_id, position)`. No SD and no timestamps: the whole set is replaced when a question's options are saved. The correctness rules per type are enforced in `QuestionRequest` (see [api/questions.md](api/questions.md)).
 
 ### flashcards (SD)
 `user_id` FK (C) NULL, `topic_id` FK (N) NULL, `note_id` FK→notes (N) NULL (card made from a note), `front` TEXT, `back` TEXT, `hint` VARCHAR(255) NULL, `source` VARCHAR(16).

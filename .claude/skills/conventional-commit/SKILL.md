@@ -55,7 +55,7 @@ A breaking API contract change (a changed or removed field, route or validation 
 2. Never stage `.env`, credentials or `.claude/settings.local.json`.
 3. Pick the type and scope from the table above, and write the message.
 4. Commit from a message file, never from an inline multi-line argument (PowerShell breaks `-m`/`-F -` here-strings):
-   - Write the message to the scratchpad, e.g. `<scratchpad>/commit-msg.txt`.
+   - Write the message to the scratchpad with the Write tool, e.g. `<scratchpad>/commit-msg.txt`. Not with PowerShell `Set-Content -Encoding utf8`/`Out-File`: Windows PowerShell 5.1 adds a byte-order mark, which ends up in the subject line.
    - `git commit -F "<scratchpad>/commit-msg.txt"`
 5. Don't use `--no-verify` or `--amend` on pushed commits. Don't rewrite pushed history.
 6. Work on a phase branch (`phase-N-<name>`), not `main`. Push only when the user asks, and never `--force` without explicit confirmation.
