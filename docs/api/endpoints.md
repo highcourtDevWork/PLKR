@@ -70,17 +70,17 @@ All paths are relative to `/api/v1`. Conventions are in [README.md](README.md). 
 | GET | `/revision/logs` | History: `filter[from]`, `filter[to]`, `filter[topic_id]` |
 | GET | `/revision/forecast` | Due counts per day for the next 30 days |
 
-## Quizzes (Ph 5)
+## Quizzes (Ph 5, built; exact contract in [quizzes.md](quizzes.md))
 | Method | Path | Notes |
 |---|---|---|
-| GET / POST | `/quizzes` | Saved quiz definitions |
+| GET / POST | `/quizzes` | Saved quiz definitions (random questions from a scope on every attempt) |
 | GET / PATCH / DELETE | `/quizzes/{quiz}` | |
-| POST | `/quiz-attempts` | `{ quiz_id }` or an ad-hoc `{ scope_type, scope_id, question_count, difficulty, types, time_limit_seconds, mode }` → attempt with questions (**correct answers hidden**) |
-| GET | `/quiz-attempts` | History: `filter[status]`, `filter[quiz_id]`, `sort=-submitted_at` |
-| GET | `/quiz-attempts/{attempt}` | During the attempt: questions + saved answers. After submission: plus correctness, explanations, feedback |
-| PUT | `/quiz-attempts/{attempt}/answers/{question}` | Save an answer (rejected after `expires_at` → 409) |
-| POST | `/quiz-attempts/{attempt}/submit` | Auto-grades objective answers; open answers → self-grade or queued AI grading (status `grading`) |
-| POST | `/quiz-attempts/{attempt}/answers/{question}/self-grade` | `{ score 0–1 }` for open answers without AI |
+| POST | `/quiz-attempts` | `{ quiz_id }` or a quick quiz `{ scope_type, scope_id, question_count, mode, time_limit_seconds, difficulty_min, difficulty_max, types }` → attempt with questions (**correct answers hidden**) |
+| GET | `/quiz-attempts` | History: `filter[status]`, `filter[quiz_id]`, `sort=-started_at` |
+| GET | `/quiz-attempts/{attempt}` | During the attempt: questions + saved answers + `server_now`. After submission: plus `result` per question. An expired attempt is submitted first |
+| PUT | `/quiz-attempts/{attempt}/answers/{question}` | Save an answer (409 once submitted or after `expires_at` + 5 s) |
+| POST | `/quiz-attempts/{attempt}/submit` | Auto-grades choice answers; written answers wait for self-grading (status `submitted`). AI grading (status `grading`) in Ph 7 |
+| POST | `/quiz-attempts/{attempt}/answers/{question}/self-grade` | `{ score: 0 \| 0.5 \| 1 }` for written answers |
 
 ## Dashboard, progress & goals (Ph 6)
 | Method | Path | Notes |

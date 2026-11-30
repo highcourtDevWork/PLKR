@@ -370,20 +370,21 @@ Why not a polymorphic `reviewable_type/id`? Two typed FKs keep referential integ
 Indexes: `(user_id, reviewed_at)`, `(revision_schedule_id, reviewed_at)`.
 
 ### quizzes (SD)
-`user_id` FK (C), `title` VARCHAR(150), `scope_type` VARCHAR(32) (topic, module, learning_path, mixed), `scope_id` BIGINT NULL (path, module or topic id, validated by the service), `selection` VARCHAR(16) (random, fixed), `mode` VARCHAR(16) (practice, assessment), `question_count` SMALLINT, `time_limit_seconds` INT NULL, `config` JSON (difficulty range, types, categories, topic_ids for mixed, interleave flag).
+`user_id` FK (C), `title` VARCHAR(150), `scope_type` VARCHAR(32) (topic, module, learning_path), `scope_id` BIGINT (path, module or topic id; checked for visibility when the quiz is saved and when questions are picked), `mode` VARCHAR(16) (practice, assessment), `question_count` SMALLINT, `time_limit_seconds` INT NULL, `config` JSON NULL (`difficulty_min`, `difficulty_max`, `types`).
 Indexes: `(user_id, created_at)`.
-
-### quiz_questions (fixed quizzes)
-`quiz_id` FK (C), `question_id` FK (C), `position` SMALLINT. PK `(quiz_id, question_id)`.
+Built in Phase 5 with random selection only. Hand-picked quizzes (`selection` = fixed with a `quiz_questions` table), a `mixed` scope across paths, category filters and interleaving are future work.
 
 ### quiz_attempts
-`user_id` FK (C), `quiz_id` FK (N) NULL (ad-hoc quizzes have none), `mode` VARCHAR(16), `status` VARCHAR(16) (in_progress, submitted, grading, graded, expired), `started_at`, `expires_at` NULL (**the server enforces the time limit**), `submitted_at` NULL, `question_count` SMALLINT, `correct_count` SMALLINT NULL, `score` DECIMAL(7,2) NULL, `max_score` DECIMAL(7,2) NULL.
-Indexes: `(user_id, status)`, `(user_id, submitted_at)`, `(quiz_id)`.
+`user_id` FK (C), `quiz_id` FK (N) NULL (quick quizzes have none), `title` VARCHAR(150) (kept for the history), `scope_type`, `scope_id`, `mode` VARCHAR(16), `status` VARCHAR(16) (in_progress, submitted, graded; `grading` arrives with AI grading in Phase 7), `timed_out` BOOL, `started_at`, `expires_at` NULL (**the server enforces the time limit**, with a 5 s grace period), `submitted_at` NULL, `question_count` SMALLINT, `correct_count` SMALLINT NULL, `score` DECIMAL(7,2) NULL, `max_score` DECIMAL(7,2) NULL.
+Indexes: `(user_id, status)`, `(user_id, started_at)` (history order), `(quiz_id)`.
+An expired attempt is submitted (`timed_out`, `submitted_at = expires_at`) the next time it is opened or answered, so no scheduler is needed.
 
 ### user_answers
-`quiz_attempt_id` FK (C), `question_id` FK (R), `position` SMALLINT, `selected_option_ids` JSON NULL, `answer_text` MEDIUMTEXT NULL, `is_correct` BOOL NULL, `score` DECIMAL(5,4) NULL (0–1), `feedback` TEXT NULL, `graded_by` VARCHAR(16) NULL (auto, ai, self), `confidence` TINYINT NULL, `time_spent_ms` INT NULL, `answered_at` DATETIME NULL.
+`quiz_attempt_id` FK (C), `question_id` FK (C), `position` SMALLINT, `selected_option_ids` JSON NULL, `answer_text` MEDIUMTEXT NULL, `is_correct` BOOL NULL, `score` DECIMAL(5,4) NULL (0–1), `graded_by` VARCHAR(16) NULL (auto, self; ai in Phase 7), `answered_at` DATETIME NULL.
 Constraints: **UNIQUE `(quiz_attempt_id, question_id)`**; index `(question_id)`.
 Rows are created at attempt start, which freezes the question set and order. `selected_option_ids` is JSON because it is always read and written as a unit and is small.
+`question_id` cascades instead of restricting: deleting a user removes their questions and their attempts in one statement, and MySQL doesn't order those cascades. Questions are otherwise only soft-deleted, so answers keep pointing at them (the relation loads trashed questions).
+`feedback` (AI), `confidence` and `time_spent_ms` are added when Phases 7 and 6 need them.
 
 ### user_topic_progress
 `user_id` FK (C), `topic_id` FK (C), `status` VARCHAR(16) (not_started, in_progress, completed), `mastery` DECIMAL(5,2) (0–100), `retention` DECIMAL(5,4) NULL, `accuracy` DECIMAL(5,4) NULL, `coverage` DECIMAL(5,4) NULL, `last_studied_at` DATETIME NULL, `completed_at` DATETIME NULL.
