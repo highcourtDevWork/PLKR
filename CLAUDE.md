@@ -5,7 +5,7 @@ The full product spec is in [docs/requirements.md](docs/requirements.md). Read t
 
 ## Current status
 
-**Design approved 2026-11-27. Phases 0–5 and 7 built (build order changed 2026-11-30: 5 before 4, then 4 → 7 → 8 → 9, skipping 6 for now). Branches stack: `phase-1-learning-paths` → `phase-2-knowledge-base` → `phase-3-question-bank` → `phase-5-quiz-engine` → `phase-4-revision-engine` → `phase-7-ai-foundation`, awaiting review. Next: Phase 8 (Interview prep).** Decisions are in [docs/prd.md](docs/prd.md). Phases are in [docs/roadmap.md](docs/roadmap.md).
+**Design approved 2026-11-27. Phases 0–5 and 7 built (build order changed 2026-11-30: 5 before 4, then 4 → 7 → 8 → 9, skipping 6 for now). Branches stack: `phase-1-learning-paths` → `phase-2-knowledge-base` → `phase-3-question-bank` → `phase-5-quiz-engine` → `phase-4-revision-engine` → `phase-7-ai-foundation`, awaiting review. Phases 8, 9 and 6 are paused while the backend is ported to Laravel Rust (decided 2026-12-03): R0 spike on `rust-r0-spike` (`backend-rs/`, `contract-tests/`), plan in [docs/rust-port.md](docs/rust-port.md).** Decisions are in [docs/prd.md](docs/prd.md). Phases are in [docs/roadmap.md](docs/roadmap.md).
 Build one phase at a time, and get the user's approval before starting the next one.
 
 ## Resolved spec conflicts
