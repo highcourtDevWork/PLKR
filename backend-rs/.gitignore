@@ -1,0 +1,13 @@
+# Rust
+/target
+
+# Node (only nodemon/concurrently for `laravel dev`)
+/node_modules
+
+# Local environment
+.env
+.env.testing
+/.cargo/config.local.toml
+
+# Runtime files
+/storage/framework
