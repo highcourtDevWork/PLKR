@@ -34,7 +34,9 @@ class LaravelAiClient implements LlmClient
 
     public function isConfigured(): bool
     {
-        return filled(config("ai.providers.{$this->provider}.key"));
+        $setting = in_array($this->provider, (array) config('learnos_ai.keyless_providers'), true) ? 'url' : 'key';
+
+        return filled(config("ai.providers.{$this->provider}.{$setting}"));
     }
 
     public function provider(): string

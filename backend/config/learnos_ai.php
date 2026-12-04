@@ -10,8 +10,11 @@ return [
     // laravel = the laravel/ai SDK driver; fake = App\Services\Ai\Drivers\FakeLlmClient (tests only).
     'driver' => env('LEARNOS_AI_DRIVER', 'laravel'),
 
-    // A provider name from config/ai.php "providers".
-    'provider' => 'anthropic',
+    // A provider name from config/ai.php "providers": anthropic (ANTHROPIC_API_KEY), openai (OPENAI_API_KEY) or ollama (local, OLLAMA_URL).
+    'provider' => env('LEARNOS_AI_PROVIDER', 'anthropic'),
+
+    // Providers that run locally and need no API key; they count as configured when their URL is set.
+    'keyless_providers' => ['ollama'],
 
     'model' => env('LEARNOS_AI_MODEL', 'claude-opus-5-5'),
 

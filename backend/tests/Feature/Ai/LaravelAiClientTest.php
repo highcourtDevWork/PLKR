@@ -102,6 +102,40 @@ it('is not configured without a key and never calls the provider', function () {
     Http::assertNothingSent();
 });
 
+it('uses a local Ollama model without a key, with the JSON schema as the response format', function () {
+    config(['ai.providers.ollama.key' => '', 'ai.providers.ollama.url' => 'http://ollama.test:11434']);
+    $client = new LaravelAiClient('ollama', 'qwen2.5:7b');
+    Http::fake(['ollama.test:11434/*' => Http::response([
+        'model' => 'qwen2.5:7b', 'message' => ['role' => 'assistant', 'content' => '{"cards":[{"front":"Q","back":"A"}]}'],
+        'done' => true, 'done_reason' => 'stop', 'prompt_eval_count' => 30, 'eval_count' => 12,
+    ])]);
+
+    $response = $client->structured('Make cards.', [LlmMessage::user('Topic: queues')], fn (JsonSchema $s) => [
+        'cards' => $s->array()->required()->items($s->object(['front' => $s->string()->required(), 'back' => $s->string()->required()])),
+    ], new LlmOptions);
+
+    expect($client->isConfigured())->toBeTrue()
+        ->and($response->data)->toBe(['cards' => [['front' => 'Q', 'back' => 'A']]])
+        ->and($response->inputTokens)->toBe(30)
+        ->and($response->outputTokens)->toBe(12);
+    Http::assertSent(fn (Request $request) => $request->url() === 'http://ollama.test:11434/api/chat'
+        && $request->data()['model'] === 'qwen2.5:7b'
+        && is_array($request->data()['format'] ?? null));
+
+    config(['ai.providers.ollama.url' => '']);
+    expect($client->isConfigured())->toBeFalse();
+});
+
+it('needs a key for OpenAI', function () {
+    $client = new LaravelAiClient('openai', 'any-model');
+
+    config(['ai.providers.openai.key' => null]);
+    expect($client->isConfigured())->toBeFalse();
+
+    config(['ai.providers.openai.key' => 'test-key']);
+    expect($client->isConfigured())->toBeTrue();
+});
+
 it('requires the last message to be the user turn', function () {
     $this->client->chat('x', [LlmMessage::assistant('y')], new LlmOptions);
 })->throws(InvalidArgumentException::class);

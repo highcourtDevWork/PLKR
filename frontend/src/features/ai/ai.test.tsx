@@ -64,7 +64,7 @@ describe('AI availability', () => {
   it('disables the AI buttons and says why when no key is configured', async () => {
     renderApp('/topics/100')
 
-    expect(await screen.findByText(/AI is off\. Add ANTHROPIC_API_KEY to backend\/\.env/, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText(/AI is off\. Set LEARNOS_AI_PROVIDER and its key/, {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Explain ✦' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Generate ✦' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Ask the assistant' })).toBeDisabled()

@@ -11,7 +11,7 @@ Endpoints that call the model are marked **AI** below: `POST /ai/explain`, `POST
 | Check | Status | Body |
 |---|---|---|
 | Rate limit: 20 requests per minute per user (`LEARNOS_AI_RATE_LIMIT`) | 429 | `{ "message": "Too Many Attempts." }` + `Retry-After` header (seconds) |
-| No provider key configured | 503 | `{ "message": "AI is not configured." }` |
+| Provider not configured (Anthropic: no `ANTHROPIC_API_KEY`; OpenAI: no `OPENAI_API_KEY`; Ollama: no `OLLAMA_URL`) | 503 | `{ "message": "AI is not configured." }` |
 | Daily token budget used up | 429 | `{ "message": "You have used your daily AI budget. It resets at midnight in your timezone.", "retry_after": 21600 }` + `Retry-After` header |
 
 Then the usual 404 / 422. A provider error, invalid key or timeout on a **synchronous** call (explain, chat) returns:
@@ -97,7 +97,7 @@ All read endpoints (`GET`) and conversation create/rename/delete work without a 
 
 **AiUsage**
 ```json
-{ "configured": true, "provider": "anthropic", "model": "claude-opus-5-5",
+{ "configured": true, "provider": "anthropic", "model": "claude-opus-5-5",   // provider: anthropic | openai | ollama (LEARNOS_AI_PROVIDER)
   "tokens_today": 15320, "daily_budget": 200000, "remaining": 184680,
   "resets_at": "2026-12-01T23:00:00Z" }
 ```
