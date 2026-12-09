@@ -19,7 +19,10 @@ import { toApiError } from '@/lib/errors'
 import { LevelBadge, StatusDot } from '../components/badges'
 import { ResourceFormModal, TopicFormModal } from '../components/forms'
 import { IconButton } from '../components/IconButton'
-import { useDeleteResource, useResources, useSetTopicStatus, useTopic } from '../hooks/useLearningPaths'
+import { CourseTree } from '../components/CourseTree'
+import { moduleLessons } from '../lessons'
+import { LessonLayout } from '../components/LessonLayout'
+import { useDeleteResource, usePath, useResources, useSetTopicStatus, useTopic } from '../hooks/useLearningPaths'
 import { RESOURCE_TYPES, STATUSES, type LearningResource, type TopicDetail } from '../types'
 
 const TABS = [
@@ -33,8 +36,8 @@ const TABS = [
 function StatusControl({ topic }: { topic: TopicDetail }) {
   const setStatus = useSetTopicStatus()
   return (
-    <div className="inline-flex rounded-md shadow-sm ring-1 ring-slate-300 dark:ring-slate-700" role="radiogroup" aria-label="Your status">
-      {STATUSES.map((s, i) => {
+    <div className="flex flex-col gap-1.5" role="radiogroup" aria-label="Your status">
+      {STATUSES.map((s) => {
         const active = topic.progress.status === s.value
         return (
           <button
@@ -44,9 +47,11 @@ function StatusControl({ topic }: { topic: TopicDetail }) {
             aria-checked={active}
             disabled={setStatus.isPending}
             onClick={() => !active && setStatus.mutate({ id: topic.id, status: s.value })}
-            className={`flex items-center gap-2 px-3 py-1.5 text-sm font-medium ${i > 0 ? 'border-l border-slate-300 dark:border-slate-700' : ''} ${
-              active ? 'bg-indigo-600 text-white' : 'hover:bg-slate-50 dark:hover:bg-slate-800'
-            } ${i === 0 ? 'rounded-l-md' : ''} ${i === STATUSES.length - 1 ? 'rounded-r-md' : ''}`}
+            className={`flex items-center gap-2 rounded-lg border-2 px-3 py-1.5 text-sm font-semibold ${
+              active
+                ? 'border-slate-900 bg-indigo-200 text-slate-900 shadow-hard-sm dark:border-black'
+                : 'border-slate-200 hover:border-slate-900 dark:border-slate-800 dark:hover:border-slate-500'
+            }`}
           >
             {!active && (
               <span aria-hidden="true">
@@ -64,7 +69,7 @@ function StatusControl({ topic }: { topic: TopicDetail }) {
 function Overview({ topic, onEdit }: { topic: TopicDetail; onEdit: () => void }) {
   return (
     <div className="space-y-6">
-      <section className="rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+      <section className="rounded-xl border-[1.5px] border-slate-300 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-start justify-between gap-4">
           <h2 className="font-semibold">Summary</h2>
           {topic.can_edit && (
@@ -82,7 +87,7 @@ function Overview({ topic, onEdit }: { topic: TopicDetail; onEdit: () => void })
       </section>
 
       {topic.subtopics.length > 0 && (
-        <section className="rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+        <section className="rounded-xl border-[1.5px] border-slate-300 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="font-semibold">Subtopics</h2>
           <ul className="mt-3 space-y-1">
             {topic.subtopics.map((sub) => (
@@ -238,7 +243,7 @@ function Resources({ topicId }: { topicId: number }) {
         />
       ) : (
         <>
-          <ul className="divide-y divide-slate-200 rounded-lg bg-white shadow-sm ring-1 ring-slate-200 dark:divide-slate-800 dark:bg-slate-900 dark:ring-slate-800">
+          <ul className="divide-y divide-slate-200 rounded-xl border-[1.5px] border-slate-300 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
             {resources.map((r) => (
               <li key={r.id} className="group flex items-start gap-3 p-4">
                 <Badge tone="indigo">{RESOURCE_TYPES.find((t) => t.value === r.type)?.label}</Badge>
@@ -290,6 +295,8 @@ export default function TopicPage() {
   const [aiDialog, setAiDialog] = useState<'explain' | 'generate' | null>(null)
   // Generations started on this page, newest first; each polls until it finishes.
   const [generations, setGenerations] = useState<number[]>([])
+  const pathId = topic?.breadcrumb.learning_path.id ?? 0
+  const { data: tree, isPending: treePending } = usePath(pathId, pathId > 0)
 
   if (isPending) {
     return (
@@ -303,113 +310,180 @@ export default function TopicPage() {
   if (isError) return <ErrorState message={error.message} onRetry={() => void refetch()} />
 
   const { breadcrumb } = topic
+  // Position of this topic in its module, for "Lesson k of n" and the previous/next links.
+  const treeModuleIndex = tree?.modules.findIndex((m) => m.id === topic.module_id) ?? -1
+  const lessons = tree && treeModuleIndex >= 0 ? moduleLessons(tree.modules[treeModuleIndex]) : []
+  const lessonIndex = lessons.findIndex((t) => t.id === topic.id)
+  const allLessons = tree ? tree.modules.flatMap(moduleLessons) : []
+  const overallIndex = allLessons.findIndex((t) => t.id === topic.id)
+  const prev = overallIndex > 0 ? allLessons[overallIndex - 1] : undefined
+  const next = overallIndex >= 0 ? allLessons[overallIndex + 1] : undefined
+  const sideHeading = 'mb-2 text-xs font-bold tracking-widest text-slate-500 uppercase'
 
   return (
-    <div className="space-y-6">
-      <nav className="flex flex-wrap gap-1 text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
-        <Link to="/paths" className="hover:text-indigo-600">
-          Learning paths
-        </Link>
-        <span>/</span>
-        <Link to={`/paths/${breadcrumb.learning_path.id}`} className="hover:text-indigo-600">
-          {breadcrumb.learning_path.title}
-        </Link>
-        <span>/</span>
-        <span>{breadcrumb.module.title}</span>
-        {breadcrumb.parent && (
-          <>
-            <span>/</span>
-            <Link to={`/topics/${breadcrumb.parent.id}`} className="hover:text-indigo-600">
-              {breadcrumb.parent.title}
-            </Link>
-          </>
-        )}
-      </nav>
-
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{topic.title}</h1>
-          <LevelBadge level={topic.level} />
-          {topic.is_system && <Badge>Built-in</Badge>}
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            to={`/review?topic_id=${topic.id}`}
-            className="rounded-md px-3 py-1.5 text-sm font-medium text-indigo-600 ring-1 ring-indigo-200 hover:bg-indigo-50 dark:text-indigo-400 dark:ring-indigo-900 dark:hover:bg-indigo-950"
-          >
-            Review this topic
-          </Link>
-          <StatusControl topic={topic} />
-        </div>
-        <div className="flex w-full flex-wrap items-center gap-2">
-          <AiButton variant="secondary" onClick={() => setAiDialog('explain')}>
-            Explain ✦
-          </AiButton>
-          <AiButton variant="secondary" onClick={() => setAiDialog('generate')}>
-            Generate ✦
-          </AiButton>
-          <AiButton variant="ghost" onClick={() => navigate(`/assistant?topic_id=${topic.id}`)}>
-            Ask the assistant
-          </AiButton>
-          <AiOffHint />
-        </div>
-      </header>
-
-      {generations.length > 0 && (
-        <div className="space-y-2">
-          {generations.map((id) => (
-            <GenerationStatus key={id} id={id} onDismiss={() => setGenerations((list) => list.filter((g) => g !== id))} />
-          ))}
-        </div>
-      )}
-
-      <div className="border-b border-slate-200 dark:border-slate-800" role="tablist" aria-label="Topic sections">
-        <div className="-mb-px flex gap-6 overflow-x-auto">
-          {TABS.map((t) => {
-            const active = tab === t.key
-            return (
-              <button
-                key={t.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setParams(t.key === 'overview' ? {} : { tab: t.key }, { replace: true })}
-                className={`border-b-2 pb-3 text-sm font-medium whitespace-nowrap ${
-                  active
-                    ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                    : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-100'
-                }`}
-              >
-                {t.label}
-                {t.key === 'resources' && topic.resources_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.resources_count}</span>}
-                {t.key === 'notes' && topic.notes_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.notes_count}</span>}
-                {t.key === 'questions' && topic.questions_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.questions_count}</span>}
-                {t.key === 'flashcards' && topic.flashcards_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.flashcards_count}</span>}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      <div role="tabpanel">
-        {tab === 'resources' ? (
-          <Resources topicId={topic.id} />
-        ) : tab === 'notes' ? (
-          <Notes topicId={topic.id} />
-        ) : tab === 'questions' ? (
-          <Questions topicId={topic.id} />
-        ) : tab === 'flashcards' ? (
-          <Flashcards topicId={topic.id} />
+    <LessonLayout
+      outline={
+        tree ? (
+          <CourseTree key={`${tree.id}-${topic.module_id}`}path={tree} activeTopicId={topic.id} />
         ) : (
-          <Overview topic={topic} onEdit={() => setEditing(true)} />
-        )}
-      </div>
+          <div className="space-y-2" aria-busy={treePending}>
+            {treePending ? (
+              [1, 2, 3, 4].map((i) => <div key={i} className="h-6 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />)
+            ) : (
+              <Link to={`/paths/${breadcrumb.learning_path.id}`} className="text-sm font-semibold hover:underline">
+                ← {breadcrumb.learning_path.title}
+              </Link>
+            )}
+          </div>
+        )
+      }
+      aside={
+        <div className="space-y-6">
+          <section>
+            <h2 className={sideHeading}>Your status</h2>
+            <StatusControl topic={topic} />
+          </section>
+          <section>
+            <h2 className={sideHeading}>Practice</h2>
+            <div className="flex flex-col gap-2">
+              <Link
+                to={`/review?topic_id=${topic.id}`}
+                className="rounded-lg border-2 border-slate-900 bg-indigo-200 px-3 py-1.5 text-center text-sm font-semibold text-slate-900 shadow-hard-sm hover:shadow-hard dark:border-black"
+              >
+                Review this topic
+              </Link>
+            </div>
+          </section>
+          <section className="rounded-xl border-[1.5px] border-violet-300 bg-violet-100 p-4 text-slate-900 dark:border-violet-400 dark:bg-violet-200">
+            <h2 className="mb-2 text-xs font-bold tracking-widest uppercase">✦ AI tutor</h2>
+            <div className="flex flex-col gap-2">
+              <AiButton variant="secondary" onClick={() => setAiDialog('explain')}>
+                Explain ✦
+              </AiButton>
+              <AiButton variant="secondary" onClick={() => setAiDialog('generate')}>
+                Generate ✦
+              </AiButton>
+              <AiButton variant="ghost" onClick={() => navigate(`/assistant?topic_id=${topic.id}`)}>
+                Ask the assistant
+              </AiButton>
+              <AiOffHint />
+            </div>
+          </section>
+          {(prev || next) && (
+            <div className="flex gap-2">
+              {prev && (
+                <Link to={`/topics/${prev.id}`} title={prev.title} className="flex-1 rounded-lg border-2 border-slate-900 bg-white px-3 py-1.5 text-center text-sm font-semibold text-slate-900 shadow-hard-sm hover:shadow-hard dark:border-black">
+                  ← Previous
+                </Link>
+              )}
+              {next && (
+                <Link to={`/topics/${next.id}`} title={next.title} className="flex-1 rounded-lg border-2 border-slate-900 bg-white px-3 py-1.5 text-center text-sm font-semibold text-slate-900 shadow-hard-sm hover:shadow-hard dark:border-black">
+                  Next →
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+      }
+    >
+      <div className="space-y-6">
+        <nav className="flex flex-wrap gap-1.5 text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
+          <Link to="/paths" className="hover:text-indigo-600">
+            Learning paths
+          </Link>
+          <span>/</span>
+          <Link to={`/paths/${breadcrumb.learning_path.id}`} className="hover:text-indigo-600">
+            {breadcrumb.learning_path.title}
+          </Link>
+          <span>/</span>
+          <span>
+            {treeModuleIndex >= 0 && `${String(treeModuleIndex + 1).padStart(2, '0')}. `}
+            {breadcrumb.module.title}
+          </span>
+          {breadcrumb.parent && (
+            <>
+              <span>/</span>
+              <Link to={`/topics/${breadcrumb.parent.id}`} className="hover:text-indigo-600">
+                {breadcrumb.parent.title}
+              </Link>
+            </>
+          )}
+          {lessonIndex >= 0 && (
+            <>
+              <span>/</span>
+              <span>
+                Lesson {lessonIndex + 1} of {lessons.length}
+              </span>
+            </>
+          )}
+        </nav>
 
-      {aiDialog === 'explain' && <ExplainModal topic={topic} onClose={() => setAiDialog(null)} />}
-      {aiDialog === 'generate' && (
-        <GenerateModal topic={topic} onStarted={(g) => setGenerations((list) => [g.id, ...list])} onClose={() => setAiDialog(null)} />
-      )}
-      {editing && <TopicFormModal moduleId={topic.module_id} topic={topic} onClose={() => setEditing(false)} />}
-    </div>
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{topic.title}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            {topic.estimated_minutes && <Badge tone="amber">◷ {topic.estimated_minutes} min</Badge>}
+            <LevelBadge level={topic.level} />
+            {topic.subtopics.length > 0 && <Badge tone="violet">☰ {topic.subtopics.length} subtopics</Badge>}
+            {topic.is_system && <Badge>Built-in</Badge>}
+          </div>
+        </header>
+
+        {generations.length > 0 && (
+          <div className="space-y-2">
+            {generations.map((id) => (
+              <GenerationStatus key={id} id={id} onDismiss={() => setGenerations((list) => list.filter((g) => g !== id))} />
+            ))}
+          </div>
+        )}
+
+        <div role="tablist" aria-label="Topic sections">
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {TABS.map((t) => {
+              const active = tab === t.key
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setParams(t.key === 'overview' ? {} : { tab: t.key }, { replace: true })}
+                  className={`rounded-lg border-2 px-3 py-1.5 text-sm font-semibold whitespace-nowrap ${
+                    active
+                      ? 'border-slate-900 bg-slate-900 text-white dark:border-black dark:bg-slate-100 dark:text-slate-900'
+                      : 'border-slate-200 text-slate-600 hover:border-slate-900 dark:border-slate-800 dark:text-slate-300 dark:hover:border-slate-500'
+                  }`}
+                >
+                  {t.label}
+                  {t.key === 'resources' && topic.resources_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.resources_count}</span>}
+                  {t.key === 'notes' && topic.notes_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.notes_count}</span>}
+                  {t.key === 'questions' && topic.questions_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.questions_count}</span>}
+                  {t.key === 'flashcards' && topic.flashcards_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.flashcards_count}</span>}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div role="tabpanel">
+          {tab === 'resources' ? (
+            <Resources topicId={topic.id} />
+          ) : tab === 'notes' ? (
+            <Notes topicId={topic.id} />
+          ) : tab === 'questions' ? (
+            <Questions topicId={topic.id} />
+          ) : tab === 'flashcards' ? (
+            <Flashcards topicId={topic.id} />
+          ) : (
+            <Overview topic={topic} onEdit={() => setEditing(true)} />
+          )}
+        </div>
+
+        {aiDialog === 'explain' && <ExplainModal topic={topic} onClose={() => setAiDialog(null)} />}
+        {aiDialog === 'generate' && (
+          <GenerateModal topic={topic} onStarted={(g) => setGenerations((list) => [g.id, ...list])} onClose={() => setAiDialog(null)} />
+        )}
+        {editing && <TopicFormModal moduleId={topic.module_id} topic={topic} onClose={() => setEditing(false)} />}
+      </div>
+    </LessonLayout>
   )
 }

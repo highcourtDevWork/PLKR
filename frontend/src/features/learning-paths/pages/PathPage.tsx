@@ -5,6 +5,9 @@ import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/Modal'
 import { EmptyState, ErrorState } from '@/components/ui/states'
 import { LevelBadge, StatusDot } from '../components/badges'
+import { CourseTree } from '../components/CourseTree'
+import { moduleLessons } from '../lessons'
+import { LessonLayout } from '../components/LessonLayout'
 import { ModuleFormModal, PathFormModal, TopicFormModal } from '../components/forms'
 import { IconButton } from '../components/IconButton'
 import {
@@ -127,142 +130,167 @@ export default function PathPage() {
     onMove: (moduleId: number, ids: number[]) => reorderTopics.mutate({ moduleId, ids }),
   }
 
-  return (
-    <div className="space-y-6">
-      <nav className="text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
-        <Link to="/paths" className="hover:text-indigo-600">
-          Learning paths
-        </Link>{' '}
-        / <span className="text-slate-900 dark:text-slate-100">{path.title}</span>
-      </nav>
+  const next = path.modules.flatMap(moduleLessons).find((t) => t.progress.status !== 'completed')
 
-      <header className="space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">{path.title}</h1>
-              <LevelBadge level={path.level} />
-              {path.is_system && <Badge>Built-in · read-only</Badge>}
-            </div>
-            {path.description && <p className="max-w-3xl text-sm text-slate-600 dark:text-slate-300">{path.description}</p>}
-          </div>
-          {editable && (
-            <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => setDialog({ kind: 'editPath' })}>
-                Edit
-              </Button>
-              <Button variant="secondary" onClick={() => setDialog({ kind: 'deletePath' })}>
-                Delete
-              </Button>
+  return (
+    <LessonLayout
+      outline={<CourseTree path={path} />}
+      aside={
+        <section className="space-y-4">
+          <h2 className="text-xs font-bold tracking-widest text-slate-500 uppercase">Your progress</h2>
+          <p className="text-3xl font-extrabold">
+            {total ? Math.round((done / total) * 100) : 0}
+            <span className="text-base text-slate-500">%</span>
+          </p>
+          <ProgressBar value={total ? (done / total) * 100 : 0} label="Path progress" />
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            {done} of {total} topics completed across {path.modules.length} modules.
+          </p>
+          {next && (
+            <div className="rounded-xl border-[1.5px] border-violet-300 bg-violet-100 p-4 text-slate-900 dark:border-violet-400 dark:bg-violet-200">
+              <p className="text-xs font-bold tracking-widest uppercase">Up next</p>
+              <p className="mt-1 font-semibold">{next.title}</p>
+              <Link
+                to={`/topics/${next.id}`}
+                className="mt-3 inline-flex rounded-lg border-2 border-slate-900 bg-white px-3 py-1.5 text-sm font-semibold shadow-hard-sm hover:shadow-hard"
+              >
+                {done ? 'Continue' : 'Start'} →
+              </Link>
             </div>
           )}
-        </div>
-        <div className="max-w-md space-y-1">
-          <ProgressBar value={total ? (done / total) * 100 : 0} label="Path progress" />
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {done} of {total} topics completed
-          </p>
-        </div>
-      </header>
+        </section>
+      }
+    >
+      <div className="space-y-6">
+        <nav className="text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
+          <Link to="/paths" className="hover:text-indigo-600">
+            Learning paths
+          </Link>{' '}
+          / <span className="text-slate-900 dark:text-slate-100">{path.title}</span>
+        </nav>
 
-      {path.modules.length === 0 ? (
-        <EmptyState
-          title="No modules yet"
-          description="Split this subject into modules, then add topics to each module."
-          action={editable && <Button onClick={() => setDialog({ kind: 'addModule' })}>Add the first module</Button>}
-        />
-      ) : (
-        <ol className="space-y-4">
-          {path.modules.map((module, mIndex) => (
-            <li key={module.id} className="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
-              <div className="group flex items-center gap-3">
-                <span className="text-xs font-semibold text-slate-400">{String(mIndex + 1).padStart(2, '0')}</span>
-                <h2 className="flex-1 font-semibold">{module.title}</h2>
+        <header className="space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-3xl font-extrabold tracking-tight">{path.title}</h1>
+                <LevelBadge level={path.level} />
+                {path.is_system && <Badge>Built-in · read-only</Badge>}
+              </div>
+              {path.description && <p className="max-w-3xl text-sm text-slate-600 dark:text-slate-300">{path.description}</p>}
+            </div>
+            {editable && (
+              <div className="flex gap-2">
+                <Button variant="secondary" onClick={() => setDialog({ kind: 'editPath' })}>
+                  Edit
+                </Button>
+                <Button variant="secondary" onClick={() => setDialog({ kind: 'deletePath' })}>
+                  Delete
+                </Button>
+              </div>
+            )}
+          </div>
+        </header>
+
+        {path.modules.length === 0 ? (
+          <EmptyState
+            title="No modules yet"
+            description="Split this subject into modules, then add topics to each module."
+            action={editable && <Button onClick={() => setDialog({ kind: 'addModule' })}>Add the first module</Button>}
+          />
+        ) : (
+          <ol className="space-y-4">
+            {path.modules.map((module, mIndex) => (
+              <li key={module.id} className="rounded-xl border-[1.5px] border-slate-300 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="group flex items-center gap-3">
+                  <span className="text-xs font-semibold text-slate-400">{String(mIndex + 1).padStart(2, '0')}</span>
+                  <h2 className="flex-1 font-semibold">{module.title}</h2>
+                  {editable && (
+                    <div className={actionsClass}>
+                      <IconButton label="Move module up" disabled={mIndex === 0 || busy} onClick={() => reorderModules.mutate({ pathId, ids: moved(path.modules, mIndex, -1) })}>
+                        ↑
+                      </IconButton>
+                      <IconButton
+                        label="Move module down"
+                        disabled={mIndex === path.modules.length - 1 || busy}
+                        onClick={() => reorderModules.mutate({ pathId, ids: moved(path.modules, mIndex, 1) })}
+                      >
+                        ↓
+                      </IconButton>
+                      <IconButton label="Edit module" onClick={() => setDialog({ kind: 'editModule', module })}>
+                        ✎
+                      </IconButton>
+                      <IconButton label="Delete module" onClick={() => setDialog({ kind: 'deleteModule', module })}>
+                        ✕
+                      </IconButton>
+                    </div>
+                  )}
+                </div>
+                {module.description && <p className="mt-1 ml-8 text-sm text-slate-500 dark:text-slate-400">{module.description}</p>}
+
+                <div className="mt-3 space-y-0.5">
+                  {module.topics.length === 0 && <p className="ml-2 text-sm text-slate-400">No topics yet.</p>}
+                  {module.topics.map((topic, tIndex) => (
+                    <div key={topic.id}>
+                      <TopicRow {...rowProps} topic={topic} siblings={module.topics} index={tIndex} moduleId={module.id} depth={0} />
+                      {topic.subtopics.map((sub, sIndex) => (
+                        <TopicRow {...rowProps} key={sub.id} topic={sub} siblings={topic.subtopics} index={sIndex} moduleId={module.id} depth={1} />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+
                 {editable && (
-                  <div className={actionsClass}>
-                    <IconButton label="Move module up" disabled={mIndex === 0 || busy} onClick={() => reorderModules.mutate({ pathId, ids: moved(path.modules, mIndex, -1) })}>
-                      ↑
-                    </IconButton>
-                    <IconButton
-                      label="Move module down"
-                      disabled={mIndex === path.modules.length - 1 || busy}
-                      onClick={() => reorderModules.mutate({ pathId, ids: moved(path.modules, mIndex, 1) })}
-                    >
-                      ↓
-                    </IconButton>
-                    <IconButton label="Edit module" onClick={() => setDialog({ kind: 'editModule', module })}>
-                      ✎
-                    </IconButton>
-                    <IconButton label="Delete module" onClick={() => setDialog({ kind: 'deleteModule', module })}>
-                      ✕
-                    </IconButton>
-                  </div>
+                  <button
+                    type="button"
+                    className="mt-2 ml-2 text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+                    onClick={() => setDialog({ kind: 'addTopic', moduleId: module.id })}
+                  >
+                    + Add topic
+                  </button>
                 )}
-              </div>
-              {module.description && <p className="mt-1 ml-8 text-sm text-slate-500 dark:text-slate-400">{module.description}</p>}
+              </li>
+            ))}
+          </ol>
+        )}
 
-              <div className="mt-3 space-y-0.5">
-                {module.topics.length === 0 && <p className="ml-2 text-sm text-slate-400">No topics yet.</p>}
-                {module.topics.map((topic, tIndex) => (
-                  <div key={topic.id}>
-                    <TopicRow {...rowProps} topic={topic} siblings={module.topics} index={tIndex} moduleId={module.id} depth={0} />
-                    {topic.subtopics.map((sub, sIndex) => (
-                      <TopicRow {...rowProps} key={sub.id} topic={sub} siblings={topic.subtopics} index={sIndex} moduleId={module.id} depth={1} />
-                    ))}
-                  </div>
-                ))}
-              </div>
+        {editable && path.modules.length > 0 && (
+          <Button variant="secondary" onClick={() => setDialog({ kind: 'addModule' })}>
+            + Add module
+          </Button>
+        )}
 
-              {editable && (
-                <button
-                  type="button"
-                  className="mt-2 ml-2 text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
-                  onClick={() => setDialog({ kind: 'addTopic', moduleId: module.id })}
-                >
-                  + Add topic
-                </button>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
+        {dialog?.kind === 'editPath' && <PathFormModal path={path} onClose={close} />}
+        {dialog?.kind === 'addModule' && <ModuleFormModal pathId={pathId} onClose={close} />}
+        {dialog?.kind === 'editModule' && <ModuleFormModal pathId={pathId} module={dialog.module} onClose={close} />}
+        {dialog?.kind === 'addTopic' && <TopicFormModal moduleId={dialog.moduleId} parent={dialog.parent} onClose={close} />}
+        {dialog?.kind === 'editTopic' && <TopicFormModal moduleId={dialog.moduleId} topic={dialog.topic} onClose={close} />}
 
-      {editable && path.modules.length > 0 && (
-        <Button variant="secondary" onClick={() => setDialog({ kind: 'addModule' })}>
-          + Add module
-        </Button>
-      )}
-
-      {dialog?.kind === 'editPath' && <PathFormModal path={path} onClose={close} />}
-      {dialog?.kind === 'addModule' && <ModuleFormModal pathId={pathId} onClose={close} />}
-      {dialog?.kind === 'editModule' && <ModuleFormModal pathId={pathId} module={dialog.module} onClose={close} />}
-      {dialog?.kind === 'addTopic' && <TopicFormModal moduleId={dialog.moduleId} parent={dialog.parent} onClose={close} />}
-      {dialog?.kind === 'editTopic' && <TopicFormModal moduleId={dialog.moduleId} topic={dialog.topic} onClose={close} />}
-
-      <ConfirmDialog
-        open={dialog?.kind === 'deletePath'}
-        title="Delete learning path?"
-        message={`“${path.title}” and all of its modules, topics and resources will be deleted.`}
-        loading={deletePath.isPending}
-        onClose={close}
-        onConfirm={() => deletePath.mutate(pathId, { onSuccess: () => navigate('/paths', { replace: true }) })}
-      />
-      <ConfirmDialog
-        open={dialog?.kind === 'deleteModule'}
-        title="Delete module?"
-        message={dialog?.kind === 'deleteModule' && `“${dialog.module.title}” and all of its topics will be deleted.`}
-        loading={deleteModule.isPending}
-        onClose={close}
-        onConfirm={() => dialog?.kind === 'deleteModule' && deleteModule.mutate(dialog.module.id, { onSuccess: close })}
-      />
-      <ConfirmDialog
-        open={dialog?.kind === 'deleteTopic'}
-        title="Delete topic?"
-        message={dialog?.kind === 'deleteTopic' && `“${dialog.topic.title}”, its subtopics and your resources on it will be deleted.`}
-        loading={deleteTopic.isPending}
-        onClose={close}
-        onConfirm={() => dialog?.kind === 'deleteTopic' && deleteTopic.mutate(dialog.topic.id, { onSuccess: close })}
-      />
-    </div>
+        <ConfirmDialog
+          open={dialog?.kind === 'deletePath'}
+          title="Delete learning path?"
+          message={`“${path.title}” and all of its modules, topics and resources will be deleted.`}
+          loading={deletePath.isPending}
+          onClose={close}
+          onConfirm={() => deletePath.mutate(pathId, { onSuccess: () => navigate('/paths', { replace: true }) })}
+        />
+        <ConfirmDialog
+          open={dialog?.kind === 'deleteModule'}
+          title="Delete module?"
+          message={dialog?.kind === 'deleteModule' && `“${dialog.module.title}” and all of its topics will be deleted.`}
+          loading={deleteModule.isPending}
+          onClose={close}
+          onConfirm={() => dialog?.kind === 'deleteModule' && deleteModule.mutate(dialog.module.id, { onSuccess: close })}
+        />
+        <ConfirmDialog
+          open={dialog?.kind === 'deleteTopic'}
+          title="Delete topic?"
+          message={dialog?.kind === 'deleteTopic' && `“${dialog.topic.title}”, its subtopics and your resources on it will be deleted.`}
+          loading={deleteTopic.isPending}
+          onClose={close}
+          onConfirm={() => dialog?.kind === 'deleteTopic' && deleteTopic.mutate(dialog.topic.id, { onSuccess: close })}
+        />
+      </div>
+    </LessonLayout>
   )
 }
