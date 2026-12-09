@@ -38,6 +38,7 @@ class StoreGenerationRequest extends FormRequest
                 'params.difficulty' => ['required', 'integer', 'between:1,5'],
                 'params.types' => ['required', 'array', 'min:1'],
                 'params.types.*' => ['distinct', Rule::enum(QuestionType::class)],
+                'params.focus' => ['nullable', 'string', 'max:500'],
             ],
             'flashcards' => [
                 'params' => ['required', 'array'],
@@ -68,11 +69,12 @@ class StoreGenerationRequest extends FormRequest
         $params = $this->validated('params') ?? [];
 
         return match ($this->kind()) {
-            AiGenerationKind::Questions => [
+            AiGenerationKind::Questions => array_filter([
                 'count' => (int) $params['count'],
                 'difficulty' => (int) $params['difficulty'],
                 'types' => array_values($params['types']),
-            ],
+                'focus' => filled($focus = Arr::get($params, 'focus')) ? $focus : null,
+            ], fn (mixed $v): bool => $v !== null),
             AiGenerationKind::Flashcards => ['count' => (int) $params['count']],
             default => ['focus' => Arr::get($params, 'focus')],
         };

@@ -22,7 +22,7 @@ use Illuminate\Validation\Rule;
  */
 class GenerateQuestions extends GenerationTask
 {
-    public const PROMPT = 'generate_questions/v1';
+    public const PROMPT = 'generate_questions/v2';
 
     public function __construct(
         LlmClient $llm,
@@ -40,11 +40,17 @@ class GenerateQuestions extends GenerationTask
         $difficulty = (int) $generation->params['difficulty'];
         /** @var list<string> $types */
         $types = $generation->params['types'];
+        $focus = $generation->params['focus'] ?? null;
+
+        $prompt = "Write the questions for this topic.\n\n".$this->context->topic($topic, $generation->user);
+        if (filled($focus)) {
+            $prompt .= "\n\nFocus on:\n".PromptLibrary::data('focus', (string) $focus);
+        }
 
         $data = $this->ask(
             $generation,
             $this->prompts->render(self::PROMPT, ['count' => $count, 'difficulty' => $difficulty, 'types' => implode(', ', $types)]),
-            "Write the questions for this topic.\n\n".$this->context->topic($topic, $generation->user),
+            $prompt,
             fn (JsonSchema $s) => [
                 'questions' => $s->array()->min($count)->max($count)->required()->items($s->object([
                     'type' => $s->string()->enum($types)->required(),

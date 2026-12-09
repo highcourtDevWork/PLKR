@@ -93,7 +93,7 @@ export interface ExplainResult {
 }
 
 export type GenerationParams =
-  | { kind: 'questions'; params: { count: number; difficulty: number; types: QuestionType[] } }
+  | { kind: 'questions'; params: { count: number; difficulty: number; types: QuestionType[]; focus?: string | null } }
   | { kind: 'flashcards'; params: { count: number } }
   | { kind: 'notes' | 'examples'; params: { focus: string | null } }
 

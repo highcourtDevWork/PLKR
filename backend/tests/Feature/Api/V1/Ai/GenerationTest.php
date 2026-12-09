@@ -56,7 +56,7 @@ it('queues a generation and returns 202', function () {
         ->assertJsonPath('data.status', 'queued')
         ->assertJsonPath('data.topic', ['id' => $this->topic->id, 'title' => 'Indexes'])
         ->assertJsonPath('data.params.count', 3)
-        ->assertJsonPath('data.params.prompt', 'generate_questions/v1');
+        ->assertJsonPath('data.params.prompt', 'generate_questions/v2');
 
     Queue::assertPushed(RunAiGeneration::class, fn (RunAiGeneration $job) => $job->generationId === AiGeneration::sole()->id);
     $this->fake->assertNotCalled();
@@ -242,11 +242,53 @@ it('runs a generation once', function () {
     expect(Note::count())->toBe(1);
 });
 
+it('generates English text-format questions with optional focus', function () {
+    $this->fake->respondWithJson(['questions' => [
+        [
+            'type' => 'short_answer',
+            'category' => 'communication',
+            'stem' => 'Rewrite politely: "Send me the report now."',
+            'expected_answer' => 'Could you please send me the report when you have a moment?',
+            'explanation' => 'Indirect requests sound more professional in workplace emails.',
+            'code_language' => null,
+            'starter_code' => null,
+            'options' => [],
+        ],
+        [
+            'type' => 'long_answer',
+            'category' => 'communication',
+            'stem' => 'Write a 3-sentence follow-up email after a project delay.',
+            'expected_answer' => 'Acknowledge the delay, state the new ETA, and offer next steps politely.',
+            'explanation' => 'Clear accountability and a concrete timeline maintain stakeholder trust.',
+            'code_language' => null,
+            'starter_code' => null,
+            'options' => [],
+        ],
+    ]]);
+
+    $id = $this->postJson('/api/v1/ai/generations', questionsRequest([
+        'count' => 2,
+        'types' => ['short_answer', 'long_answer'],
+        'focus' => 'Business email tone and polite requests',
+    ]))->assertStatus(202)->json('data.id');
+
+    $generation = AiGeneration::find($id);
+    expect($generation->status->value)->toBe('succeeded')
+        ->and($generation->params['focus'])->toBe('Business email tone and polite requests')
+        ->and($this->fake->lastPrompt())->toContain('<user_data label="focus">')
+        ->and($this->fake->lastPrompt())->toContain('Business email tone and polite requests');
+
+    $questions = Question::all();
+    expect($questions)->toHaveCount(2)
+        ->and($questions->pluck('type.value')->all())->toBe(['short_answer', 'long_answer'])
+        ->and($questions->pluck('category.value')->unique()->all())->toBe(['communication']);
+});
+
 it('validates params per kind', function () {
     Queue::fake();
 
-    $this->postJson('/api/v1/ai/generations', questionsRequest(['count' => 11, 'difficulty' => 0, 'types' => ['essay']]))
-        ->assertUnprocessable()->assertJsonValidationErrors(['params.count', 'params.difficulty', 'params.types.0']);
+    $this->postJson('/api/v1/ai/generations', questionsRequest(['count' => 11, 'difficulty' => 0, 'types' => ['essay'], 'focus' => str_repeat('x', 501)]))
+        ->assertUnprocessable()->assertJsonValidationErrors(['params.count', 'params.difficulty', 'params.types.0', 'params.focus']);
     $this->postJson('/api/v1/ai/generations', ['kind' => 'flashcards', 'topic_id' => $this->topic->id, 'params' => ['count' => 21]])
         ->assertUnprocessable()->assertJsonValidationErrors(['params.count']);
     $this->postJson('/api/v1/ai/generations', ['kind' => 'notes', 'topic_id' => $this->topic->id, 'params' => ['focus' => str_repeat('x', 501)]])

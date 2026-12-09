@@ -13,7 +13,13 @@ import { generationSchema, type GenerationInput } from '../schemas'
 import { GENERATION_KINDS, type AiGeneration, type GenerationRequest } from '../types'
 
 function toRequest(topicId: number, v: GenerationInput): GenerationRequest {
-  if (v.kind === 'questions') return { kind: 'questions', topic_id: topicId, params: { count: v.count, difficulty: v.difficulty, types: v.types } }
+  if (v.kind === 'questions') {
+    return {
+      kind: 'questions',
+      topic_id: topicId,
+      params: { count: v.count, difficulty: v.difficulty, types: v.types, ...(v.focus ? { focus: v.focus } : {}) },
+    }
+  }
   if (v.kind === 'flashcards') return { kind: 'flashcards', topic_id: topicId, params: { count: v.count } }
   return { kind: v.kind, topic_id: topicId, params: { focus: v.focus || null } }
 }
@@ -109,7 +115,30 @@ export function GenerateModal({
 
         {kind === 'questions' && (
           <fieldset>
-            <legend className="mb-2 text-sm font-medium">Answer formats</legend>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <legend className="text-sm font-medium">Answer formats</legend>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => form.setValue('types', ['short_answer', 'long_answer'], { shouldValidate: true })}
+                  className="rounded px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-indigo-300 hover:bg-indigo-50 dark:text-indigo-300 dark:ring-indigo-700 dark:hover:bg-indigo-950"
+                >
+                  Text-only
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    form.setValue('types', ['short_answer', 'long_answer'], { shouldValidate: true })
+                    if (!form.getValues('focus').trim()) {
+                      form.setValue('focus', 'English grammar, vocabulary usage, sentence rewriting, and professional writing', { shouldValidate: true })
+                    }
+                  }}
+                  className="rounded px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-indigo-300 hover:bg-indigo-50 dark:text-indigo-300 dark:ring-indigo-700 dark:hover:bg-indigo-950"
+                >
+                  English text practice
+                </button>
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-2">
               {QUESTION_TYPES.map((t) => (
                 <label key={t.value} className="flex items-center gap-2 text-sm">
@@ -122,10 +151,15 @@ export function GenerateModal({
           </fieldset>
         )}
 
-        {(kind === 'notes' || kind === 'examples') && (
+        {(kind === 'questions' || kind === 'notes' || kind === 'examples') && (
           <TextareaField
             label="Focus (optional)"
-            hint="What to concentrate on, e.g. “common mistakes” or “real-world use in Laravel”."
+            rows={kind === 'questions' ? 2 : 3}
+            hint={
+              kind === 'questions'
+                ? 'Optional guidance, e.g. “English grammar and sentence correction” or “business email writing”.'
+                : 'What to concentrate on, e.g. “common mistakes” or “real-world use in Laravel”.'
+            }
             error={errors.focus?.message}
             {...form.register('focus')}
           />

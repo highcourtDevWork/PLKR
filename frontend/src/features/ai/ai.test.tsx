@@ -166,6 +166,41 @@ describe('Generate', () => {
 
     expect(await within(dialog).findByText('The selected type is invalid.')).toBeInTheDocument()
   })
+
+  it('applies the English text practice preset and submits focus', async () => {
+    let sent: unknown
+    server.use(
+      aiUsage(true),
+      http.post('/api/v1/ai/generations', async ({ request }) => {
+        sent = await request.json()
+        return HttpResponse.json({ data: generation() }, { status: 202 })
+      }),
+      http.get('/api/v1/ai/generations/41', () =>
+        HttpResponse.json({ data: generation({ status: 'succeeded', output: { question_ids: [501] }, completed_at: NOW }) }),
+      ),
+    )
+    renderApp('/topics/100')
+    const user = userEvent.setup()
+
+    const generate = await screen.findByRole('button', { name: 'Generate ✦' }, { timeout: 5000 })
+    await expect.poll(() => generate.hasAttribute('disabled')).toBe(false)
+    await user.click(generate)
+    const dialog = screen.getByRole('dialog', { name: 'Generate for “Queues”' })
+    await user.click(within(dialog).getByRole('button', { name: 'English text practice' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Generate' }))
+
+    expect(await screen.findByText('Queued')).toBeInTheDocument()
+    expect(sent).toEqual({
+      kind: 'questions',
+      topic_id: 100,
+      params: {
+        count: 5,
+        difficulty: 3,
+        types: ['short_answer', 'long_answer'],
+        focus: 'English grammar, vocabulary usage, sentence rewriting, and professional writing',
+      },
+    })
+  })
 })
 
 describe('Assistant', () => {
