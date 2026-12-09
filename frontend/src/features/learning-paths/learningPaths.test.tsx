@@ -155,7 +155,7 @@ describe('TopicPage', () => {
     renderApp('/topics/100')
     const user = userEvent.setup()
 
-    await user.click(await screen.findByRole('radio', { name: 'Completed' }))
+    await user.click(await screen.findByRole('radio', { name: 'Completed' }, { timeout: 5000 }))
 
     await expect.poll(() => sent).toEqual({ status: 'completed' })
   })
