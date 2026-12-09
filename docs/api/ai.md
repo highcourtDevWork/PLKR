@@ -97,7 +97,7 @@ All read endpoints (`GET`) and conversation create/rename/delete work without a 
 
 **AiUsage**
 ```json
-{ "configured": true, "provider": "gemini", "model": "gemini-3.8-flash",   // provider: gemini | anthropic | openai | groq | openrouter | ollama (LEARNOS_AI_PROVIDER)
+{ "configured": true, "provider": "gemini", "model": "gemini-3.1-flash-lite",   // provider: gemini | anthropic | openai | groq | openrouter | ollama (LEARNOS_AI_PROVIDER)
   "tokens_today": 15320, "daily_budget": 200000, "remaining": 184680,
   "resets_at": "2026-12-01T23:00:00Z" }
 ```

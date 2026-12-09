@@ -142,7 +142,7 @@ it('requires the last message to be the user turn', function () {
 
 it('uses Gemini with GEMINI_API_KEY and sends JSON schema for structured output', function () {
     config(['ai.providers.gemini.key' => null, 'ai.providers.gemini.url' => 'https://gemini.test/v1beta/']);
-    $client = new LaravelAiClient('gemini', 'gemini-3.8-flash');
+    $client = new LaravelAiClient('gemini', 'gemini-3.1-flash-lite');
     expect($client->isConfigured())->toBeFalse();
 
     config(['ai.providers.gemini.key' => 'test-gemini-key']);
@@ -167,7 +167,7 @@ it('uses Gemini with GEMINI_API_KEY and sends JSON schema for structured output'
         ->and($response->inputTokens)->toBe(55)
         ->and($response->outputTokens)->toBe(14)
         ->and($response->provider)->toBe('gemini')
-        ->and($response->model)->toBe('gemini-3.8-flash')
+        ->and($response->model)->toBe('gemini-3.1-flash-lite')
         ->and($response->finishReason)->toBe('stop');
 
     Http::assertSent(function (Request $request) {
@@ -175,7 +175,7 @@ it('uses Gemini with GEMINI_API_KEY and sends JSON schema for structured output'
 
         return $request->url() === 'https://gemini.test/v1beta/interactions'
             && $request->hasHeader('x-goog-api-key', 'test-gemini-key')
-            && $body['model'] === 'gemini-3.8-flash'
+            && $body['model'] === 'gemini-3.1-flash-lite'
             && $body['system_instruction'] === 'Write English questions.'
             && ($body['response_format']['mime_type'] ?? null) === 'application/json'
             && is_array($body['response_format']['schema'] ?? null);

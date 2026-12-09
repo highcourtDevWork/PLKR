@@ -16,7 +16,7 @@ return [
     // Providers that run locally and need no API key; they count as configured when their URL is set.
     'keyless_providers' => ['ollama'],
 
-    'model' => env('LEARNOS_AI_MODEL', 'gemini-3.8-flash'),
+    'model' => env('LEARNOS_AI_MODEL', 'gemini-3.1-flash-lite'),
 
     // Seconds per provider request. Sync endpoints (explain, chat) use the shorter one.
     'timeout' => [
