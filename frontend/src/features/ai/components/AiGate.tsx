@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { Button } from '@/components/ui/Button'
 import { useAiStatus } from '../hooks/useAi'
 
-export const AI_SETUP_HINT = 'Set LEARNOS_AI_PROVIDER and its key (OPENAI_API_KEY or ANTHROPIC_API_KEY, or ollama for a local model) in backend/.env to enable AI.'
+export const AI_SETUP_HINT = 'Set LEARNOS_AI_PROVIDER and its key (GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY, or ollama for a local model) in backend/.env to enable AI.'
 
 /** A button for an AI action: disabled while AI isn't configured on the server (or while that is being checked). */
 export function AiButton({ disabled, title, ...props }: ComponentProps<typeof Button>) {

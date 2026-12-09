@@ -1,6 +1,6 @@
 # API contract – AI foundation and assistant (Phase 7)
 
-Backend: `App\Http\Controllers\Api\V1\Ai\*` (`ExplainController`, `ConversationController`, `MessageController`, `GenerationController`, `UsageController`), `Questions\QuestionReviewController`, `Quizzes\AiGradeController`; services in `App\Services\Ai\*` (`Contracts\LlmClient`, `Drivers\LaravelAiClient` over the `laravel/ai` SDK, `Drivers\FakeLlmClient`, `AiBudget`, `ConversationService`, `GenerationService`, `Tasks\*`); job `App\Jobs\RunAiGeneration`; prompts in `backend/resources/prompts/<task>/v1.md`; settings in `config/learnos_ai.php`.
+Backend: `App\Http\Controllers\Api\V1\Ai\*` (`ExplainController`, `ConversationController`, `MessageController`, `GenerationController`, `UsageController`), `Questions\QuestionReviewController`, `Quizzes\AiGradeController`; services in `App\Services\Ai\*` (`Contracts\LlmClient`, `Drivers\LaravelAiClient` over the `laravel/ai` SDK, `Drivers\FakeLlmClient`, `AiBudget`, `ConversationService`, `GenerationService`, `Tasks\*`); job `App\Jobs\RunAiGeneration`; prompts in `backend/resources/prompts/<task>/v*.md`; settings in `config/learnos_ai.php`.
 Frontend: `frontend/src/features/ai` (and the AI hooks in `questions`, `quizzes`, `learning-paths`).
 All endpoints are under `/api/v1` and need `auth:sanctum`. The provider key exists only in `backend/.env`; the SPA never calls a provider.
 
@@ -11,7 +11,7 @@ Endpoints that call the model are marked **AI** below: `POST /ai/explain`, `POST
 | Check | Status | Body |
 |---|---|---|
 | Rate limit: 20 requests per minute per user (`LEARNOS_AI_RATE_LIMIT`) | 429 | `{ "message": "Too Many Attempts." }` + `Retry-After` header (seconds) |
-| Provider not configured (Anthropic: no `ANTHROPIC_API_KEY`; OpenAI: no `OPENAI_API_KEY`; Ollama: no `OLLAMA_URL`) | 503 | `{ "message": "AI is not configured." }` |
+| Provider not configured (Gemini: no `GEMINI_API_KEY`; Anthropic: no `ANTHROPIC_API_KEY`; OpenAI: no `OPENAI_API_KEY`; Ollama: no `OLLAMA_URL`) | 503 | `{ "message": "AI is not configured." }` |
 | Daily token budget used up | 429 | `{ "message": "You have used your daily AI budget. It resets at midnight in your timezone.", "retry_after": 21600 }` + `Retry-After` header |
 
 Then the usual 404 / 422. A provider error, invalid key or timeout on a **synchronous** call (explain, chat) returns:
@@ -73,7 +73,7 @@ All read endpoints (`GET`) and conversation create/rename/delete work without a 
 { "id": 41, "kind": "questions", "status": "succeeded",
   "topic_id": 100, "topic": { "id": 100, "title": "Indexes" },
   "subject_type": null, "subject_id": null,
-  "params": { "count": 5, "difficulty": 3, "types": ["single_choice", "short_answer"], "prompt": "generate_questions/v1" },
+  "params": { "count": 5, "difficulty": 3, "types": ["single_choice", "short_answer"], "prompt": "generate_questions/v2" },
   "output": { "question_ids": [501, 502, 503, 504, 505] },
   "error": null,
   "provider": "anthropic", "model": "claude-opus-5-5",
@@ -86,7 +86,7 @@ All read endpoints (`GET`) and conversation create/rename/delete work without a 
 
 | kind | `params` | `output` |
 |---|---|---|
-| `questions` | `{ count, difficulty, types, prompt }` | `{ question_ids: number[] }` (status `pending_review`) |
+| `questions` | `{ count, difficulty, types, focus?, prompt }` | `{ question_ids: number[] }` (status `pending_review`) |
 | `flashcards` | `{ count, prompt }` | `{ flashcard_ids: number[] }` |
 | `notes` | `{ focus: string\|null, prompt }` | `{ note_id: number }` (note kind `general`) |
 | `examples` | `{ focus: string\|null, prompt }` | `{ note_id: number }` (note kind `example`) |
@@ -97,7 +97,7 @@ All read endpoints (`GET`) and conversation create/rename/delete work without a 
 
 **AiUsage**
 ```json
-{ "configured": true, "provider": "anthropic", "model": "claude-opus-5-5",   // provider: anthropic | openai | ollama (LEARNOS_AI_PROVIDER)
+{ "configured": true, "provider": "gemini", "model": "gemini-3.8-flash",   // provider: gemini | anthropic | openai | groq | openrouter | ollama (LEARNOS_AI_PROVIDER)
   "tokens_today": 15320, "daily_budget": 200000, "remaining": 184680,
   "resets_at": "2026-12-01T23:00:00Z" }
 ```
@@ -125,7 +125,7 @@ All read endpoints (`GET`) and conversation create/rename/delete work without a 
 
 | kind | params |
 |---|---|
-| `questions` | `count`* 1–10, `difficulty`* 1–5, `types`* non-empty, distinct, each a question type (`single_choice`, `multi_choice`, `true_false`, `short_answer`, `long_answer`, `coding`) |
+| `questions` | `count`* 1–10, `difficulty`* 1–5, `types`* non-empty, distinct, each a question type (`single_choice`, `multi_choice`, `true_false`, `short_answer`, `long_answer`, `coding`), `focus` (≤ 500, optional): guidance such as English grammar/writing or specific subtopics |
 | `flashcards` | `count`* 1–20 |
 | `notes`, `examples` | `focus` (≤ 500, optional): what to concentrate on |
 

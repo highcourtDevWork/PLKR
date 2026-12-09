@@ -139,3 +139,45 @@ it('needs a key for OpenAI', function () {
 it('requires the last message to be the user turn', function () {
     $this->client->chat('x', [LlmMessage::assistant('y')], new LlmOptions);
 })->throws(InvalidArgumentException::class);
+
+it('uses Gemini with GEMINI_API_KEY and sends JSON schema for structured output', function () {
+    config(['ai.providers.gemini.key' => null, 'ai.providers.gemini.url' => 'https://gemini.test/v1beta/']);
+    $client = new LaravelAiClient('gemini', 'gemini-3.8-flash');
+    expect($client->isConfigured())->toBeFalse();
+
+    config(['ai.providers.gemini.key' => 'test-gemini-key']);
+    expect($client->isConfigured())->toBeTrue();
+
+    Http::fake(['gemini.test/*' => Http::response([
+        'id' => 'int_1',
+        'status' => 'completed',
+        'steps' => [
+            ['type' => 'model_output', 'content' => [['type' => 'text', 'text' => '{"questions":[{"stem":"Rewrite this sentence."}]}']]],
+        ],
+        'usage' => ['total_input_tokens' => 55, 'total_output_tokens' => 14],
+    ])]);
+
+    $response = $client->structured('Write English questions.', [LlmMessage::user('Topic: Business Emails')], fn (JsonSchema $s) => [
+        'questions' => $s->array()->required()->items($s->object([
+            'stem' => $s->string()->required(),
+        ])->withoutAdditionalProperties()),
+    ], new LlmOptions(maxTokens: 1024, timeout: 45));
+
+    expect($response->data)->toBe(['questions' => [['stem' => 'Rewrite this sentence.']]])
+        ->and($response->inputTokens)->toBe(55)
+        ->and($response->outputTokens)->toBe(14)
+        ->and($response->provider)->toBe('gemini')
+        ->and($response->model)->toBe('gemini-3.8-flash')
+        ->and($response->finishReason)->toBe('stop');
+
+    Http::assertSent(function (Request $request) {
+        $body = $request->data();
+
+        return $request->url() === 'https://gemini.test/v1beta/interactions'
+            && $request->hasHeader('x-goog-api-key', 'test-gemini-key')
+            && $body['model'] === 'gemini-3.8-flash'
+            && $body['system_instruction'] === 'Write English questions.'
+            && ($body['response_format']['mime_type'] ?? null) === 'application/json'
+            && is_array($body['response_format']['schema'] ?? null);
+    });
+});

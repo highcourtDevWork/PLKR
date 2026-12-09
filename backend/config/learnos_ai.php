@@ -2,7 +2,7 @@
 
 /*
 | LearnOS AI settings. Provider credentials live in config/ai.php (merged from the laravel/ai package,
-| key from ANTHROPIC_API_KEY); this file holds the app-level choices: driver, model, budget and limits.
+| e.g. GEMINI_API_KEY or ANTHROPIC_API_KEY); this file holds the app-level choices: driver, model, budget and limits.
 */
 
 return [
@@ -10,13 +10,13 @@ return [
     // laravel = the laravel/ai SDK driver; fake = App\Services\Ai\Drivers\FakeLlmClient (tests only).
     'driver' => env('LEARNOS_AI_DRIVER', 'laravel'),
 
-    // A provider name from config/ai.php "providers": anthropic (ANTHROPIC_API_KEY), openai (OPENAI_API_KEY) or ollama (local, OLLAMA_URL).
-    'provider' => env('LEARNOS_AI_PROVIDER', 'anthropic'),
+    // A provider name from config/ai.php "providers": gemini (GEMINI_API_KEY), anthropic (ANTHROPIC_API_KEY), openai (OPENAI_API_KEY), groq (GROQ_API_KEY), openrouter (OPENROUTER_API_KEY), or ollama (local, OLLAMA_URL).
+    'provider' => env('LEARNOS_AI_PROVIDER', 'gemini'),
 
     // Providers that run locally and need no API key; they count as configured when their URL is set.
     'keyless_providers' => ['ollama'],
 
-    'model' => env('LEARNOS_AI_MODEL', 'claude-opus-5-5'),
+    'model' => env('LEARNOS_AI_MODEL', 'gemini-3.8-flash'),
 
     // Seconds per provider request. Sync endpoints (explain, chat) use the shorter one.
     'timeout' => [
