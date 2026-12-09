@@ -39,7 +39,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-lg rounded-lg bg-white p-6 shadow-xl ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800"
+        className="relative w-full max-w-lg rounded-xl border-2 border-slate-900 bg-white p-6 shadow-hard dark:border-black dark:bg-slate-900"
       >
         <h2 id={titleId} className="mb-5 text-lg font-semibold">
           {title}

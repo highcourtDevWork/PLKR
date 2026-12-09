@@ -14,7 +14,7 @@ function PathCard({ path }: { path: LearningPath }) {
   return (
     <Link
       to={`/paths/${path.id}`}
-      className="group flex flex-col rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:ring-indigo-400 dark:bg-slate-900 dark:ring-slate-800 dark:hover:ring-indigo-600"
+      className="group flex flex-col rounded-xl bg-white p-5 border-[1.5px] border-slate-300 transition hover:ring-indigo-400 dark:bg-slate-900 dark:border-slate-800 dark:hover:ring-indigo-600"
     >
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-semibold group-hover:text-indigo-600 dark:group-hover:text-indigo-400">{path.title}</h3>

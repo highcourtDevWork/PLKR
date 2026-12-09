@@ -11,7 +11,7 @@ export function Forecast() {
   const { data, isPending, isError, error, refetch } = useForecast()
 
   return (
-    <section className="rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800" aria-labelledby="forecast-title">
+    <section className="rounded-xl bg-white p-5 border-[1.5px] border-slate-300 dark:bg-slate-900 dark:border-slate-800" aria-labelledby="forecast-title">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="forecast-title" className="font-semibold">
           Next 30 days

@@ -66,7 +66,7 @@ export function GenerationStatus({ id, onDismiss }: { id: number; onDismiss?: ()
   const active = generation && (generation.status === 'queued' || generation.status === 'running')
 
   return (
-    <div className="flex items-start gap-3 rounded-lg bg-white p-4 text-sm shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800" aria-live="polite">
+    <div className="flex items-start gap-3 rounded-xl bg-white p-4 text-sm border-[1.5px] border-slate-300 dark:bg-slate-900 dark:border-slate-800" aria-live="polite">
       <span className="mt-0.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true">
         {active ? <Spinner className="size-4" /> : '✦'}
       </span>

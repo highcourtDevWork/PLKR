@@ -15,7 +15,7 @@ const STATUS_LABELS: Record<QuestionStatus, string> = {
 /** Question rows for the bank and the topic Questions tab. */
 export function QuestionList({ questions, showTopic = true }: { questions: Question[]; showTopic?: boolean }) {
   return (
-    <ul className="divide-y divide-slate-200 rounded-lg bg-white shadow-sm ring-1 ring-slate-200 dark:divide-slate-800 dark:bg-slate-900 dark:ring-slate-800">
+    <ul className="divide-y divide-slate-200 rounded-xl bg-white border-[1.5px] border-slate-300 dark:divide-slate-800 dark:bg-slate-900 dark:border-slate-800">
       {questions.map((q) => (
         <li key={q.id}>
           <Link to={`/questions/${q.id}`} className="block p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50">

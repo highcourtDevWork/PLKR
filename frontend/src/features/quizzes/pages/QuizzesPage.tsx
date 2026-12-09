@@ -95,7 +95,7 @@ function SavedQuizzes() {
       ) : quizzes.length === 0 ? (
         <EmptyState title="No saved quizzes" description="Save a quiz you take often, like a weekly check of a whole path." />
       ) : (
-        <ul className="divide-y divide-slate-200 rounded-lg bg-white shadow-sm ring-1 ring-slate-200 dark:divide-slate-800 dark:bg-slate-900 dark:ring-slate-800">
+        <ul className="divide-y divide-slate-200 rounded-xl bg-white border-[1.5px] border-slate-300 dark:divide-slate-800 dark:bg-slate-900 dark:border-slate-800">
           {quizzes.map((quiz) => (
             <li key={quiz.id} className="group flex flex-wrap items-center gap-3 p-4">
               <div className="min-w-0 flex-1">

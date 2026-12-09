@@ -34,7 +34,7 @@ function ResultItem({ attemptId, item, number }: { attemptId: number; item: Atte
   const fence = (code: string) => (code.includes('```') ? code : '```' + (question.code_language ?? '') + '\n' + code + '\n```')
 
   return (
-    <li className="space-y-4 rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+    <li className="space-y-4 rounded-xl bg-white p-5 border-[1.5px] border-slate-300 dark:bg-slate-900 dark:border-slate-800">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm font-semibold text-slate-500">Question {number}</span>
         <TypeBadge type={question.type} />
@@ -157,7 +157,7 @@ function AiGradePanel({ attemptId, ungraded }: { attemptId: number; ungraded: nu
   if (ungraded === 0 && !generation) return null
 
   return (
-    <div className="space-y-2 rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800" aria-live="polite">
+    <div className="space-y-2 rounded-xl bg-white p-4 border-[1.5px] border-slate-300 dark:bg-slate-900 dark:border-slate-800" aria-live="polite">
       <div className="flex flex-wrap items-center gap-3">
         {ungraded > 0 && (
           <AiButton variant="secondary" loading={running} onClick={() => grade.mutate(attemptId, { onSuccess: (g) => setGenerationId(g.id) })}>
@@ -208,7 +208,7 @@ export function QuizResults({ attempt }: { attempt: QuizAttemptDetail }) {
         </Link>
       </nav>
 
-      <header className="flex flex-wrap items-end justify-between gap-4 rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+      <header className="flex flex-wrap items-end justify-between gap-4 rounded-xl bg-white p-6 border-[1.5px] border-slate-300 dark:bg-slate-900 dark:border-slate-800">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">{attempt.title}</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">

@@ -8,7 +8,7 @@ import {
 } from 'react'
 
 const controlClass =
-  'block w-full rounded-md border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-slate-300 ring-inset placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-600 aria-invalid:ring-red-500 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700'
+  'block w-full rounded-lg border-[1.5px] border-slate-900 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:shadow-hard-sm focus:outline-none aria-invalid:border-red-600 dark:border-black dark:bg-slate-900 dark:text-slate-100'
 
 interface FieldShellProps {
   id: string

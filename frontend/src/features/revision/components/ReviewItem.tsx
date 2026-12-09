@@ -134,7 +134,7 @@ export function ReviewItem({ item, onNext }: ReviewItemProps) {
     <div
       ref={container}
       tabIndex={-1}
-      className="space-y-6 rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200 outline-none sm:p-8 dark:bg-slate-900 dark:ring-slate-800"
+      className="space-y-6 rounded-xl bg-white p-6 border-[1.5px] border-slate-300 outline-none sm:p-8 dark:bg-slate-900 dark:border-slate-800"
     >
       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
         {flashcard ? <Badge tone="indigo">Flashcard</Badge> : question && <TypeBadge type={question.type} />}

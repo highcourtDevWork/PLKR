@@ -8,7 +8,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 /** Note rows for the knowledge base and the topic Notes tab. */
 export function NoteList({ notes, showTopic = true }: { notes: NoteListItem[]; showTopic?: boolean }) {
   return (
-    <ul className="divide-y divide-slate-200 rounded-lg bg-white shadow-sm ring-1 ring-slate-200 dark:divide-slate-800 dark:bg-slate-900 dark:ring-slate-800">
+    <ul className="divide-y divide-slate-200 rounded-xl bg-white border-[1.5px] border-slate-300 dark:divide-slate-800 dark:bg-slate-900 dark:border-slate-800">
       {notes.map((note) => {
         const excerpt = plainExcerpt(note.excerpt)
         return (

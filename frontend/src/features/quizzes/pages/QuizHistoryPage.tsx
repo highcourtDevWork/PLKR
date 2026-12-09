@@ -38,7 +38,7 @@ export default function QuizHistoryPage() {
         <EmptyState title="No attempts yet" description="Your quiz results will show up here." />
       ) : (
         <div className={`space-y-4 ${isPlaceholderData ? 'opacity-60' : ''}`}>
-          <ul className="divide-y divide-slate-200 rounded-lg bg-white shadow-sm ring-1 ring-slate-200 dark:divide-slate-800 dark:bg-slate-900 dark:ring-slate-800">
+          <ul className="divide-y divide-slate-200 rounded-xl bg-white border-[1.5px] border-slate-300 dark:divide-slate-800 dark:bg-slate-900 dark:border-slate-800">
             {data.data.map((a) => (
               <li key={a.id}>
                 <Link to={`/quizzes/attempts/${a.id}`} className="flex flex-wrap items-center gap-3 p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50">

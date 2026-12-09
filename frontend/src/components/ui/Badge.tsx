@@ -1,18 +1,20 @@
 import type { ReactNode } from 'react'
 
+// Pastel chips with an ink outline, readable in both themes.
 const tones = {
-  slate: 'bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700',
-  indigo: 'bg-indigo-50 text-indigo-700 ring-indigo-200 dark:bg-indigo-950 dark:text-indigo-300 dark:ring-indigo-900',
-  emerald: 'bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-900',
-  amber: 'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:ring-amber-900',
-  rose: 'bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-950 dark:text-rose-300 dark:ring-rose-900',
+  slate: 'bg-slate-100 dark:bg-slate-300',
+  indigo: 'bg-indigo-100 dark:bg-indigo-200',
+  emerald: 'bg-emerald-100 dark:bg-emerald-200',
+  amber: 'bg-amber-100 dark:bg-amber-200',
+  rose: 'bg-rose-100 dark:bg-rose-200',
+  violet: 'bg-violet-100 dark:bg-violet-200',
 }
 
 export type BadgeTone = keyof typeof tones
 
 export function Badge({ tone = 'slate', children }: { tone?: BadgeTone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${tones[tone]}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border-[1.5px] border-slate-900 px-2.5 py-0.5 text-xs font-semibold text-slate-900 ${tones[tone]}`}>
       {children}
     </span>
   )
@@ -21,8 +23,8 @@ export function Badge({ tone = 'slate', children }: { tone?: BadgeTone; children
 export function ProgressBar({ value, label }: { value: number; label: string }) {
   const pct = Math.max(0, Math.min(100, Math.round(value)))
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800" role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${pct}%` }} />
+    <div className="h-2 w-full overflow-hidden rounded-full border border-slate-900 bg-white dark:border-black dark:bg-slate-800" role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+      <div className="h-full bg-indigo-400 transition-all" style={{ width: `${pct}%` }} />
     </div>
   )
 }

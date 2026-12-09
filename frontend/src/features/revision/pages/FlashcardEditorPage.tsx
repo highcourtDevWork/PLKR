@@ -179,7 +179,7 @@ function ExistingFlashcard({ id }: { id: number }) {
         )}
       </div>
       <RevisionStatus card={card} />
-      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+      <section className="space-y-4 rounded-xl bg-white p-5 border-[1.5px] border-slate-300 dark:bg-slate-900 dark:border-slate-800">
         <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400">Front</h2>
         <Markdown>{card.front}</Markdown>
         {card.hint && <p className="text-sm text-slate-500">Hint: {card.hint}</p>}

@@ -1,8 +1,56 @@
+@import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
 /* Class-based dark mode: <html class="dark"> (set by the theme store). */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * "Paper and ink" theme. The app's components use slate (neutrals) and indigo (accent)
+ * classes throughout, so the look is set here by redefining those two palettes:
+ * slate is warm paper → ink, indigo is sage green. White is a warm paper tone.
+ */
+@theme {
+  --font-sans: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --color-white: #fcf9f3;
+
+  --color-slate-50: #f4eee3;
+  --color-slate-100: #ede5d6;
+  --color-slate-200: #e2d7c3;
+  --color-slate-300: #cbbda5;
+  --color-slate-400: #a29480;
+  --color-slate-500: #7a6e5f;
+  --color-slate-600: #5b5247;
+  --color-slate-700: #3e3831;
+  --color-slate-800: #2b2723;
+  --color-slate-900: #1e1b18;
+  --color-slate-950: #151310;
+
+  --color-indigo-50: #eef5e2;
+  --color-indigo-100: #dcebc5;
+  --color-indigo-200: #c8dea6;
+  --color-indigo-300: #abcb80;
+  --color-indigo-400: #88b25a;
+  --color-indigo-500: #69953e;
+  --color-indigo-600: #50792d;
+  --color-indigo-700: #3f5f24;
+  --color-indigo-800: #324b1e;
+  --color-indigo-900: #273a19;
+  --color-indigo-950: #17230f;
+
+  /* Hard offset shadows: `shadow-hard`, `shadow-hard-sm`. */
+  --shadow-hard: 3px 3px 0 0 var(--ink);
+  --shadow-hard-sm: 2px 2px 0 0 var(--ink);
+}
+
+:root {
+  --ink: #1e1b18;
+}
+.dark {
+  --ink: #000;
+}
 
 @layer base {
   html {

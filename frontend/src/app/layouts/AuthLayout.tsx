@@ -10,7 +10,7 @@ export function AuthLayout() {
       <div className="mb-8 text-2xl font-bold tracking-tight">
         Learn<span className="text-indigo-600">OS</span>
       </div>
-      <div className="w-full max-w-sm rounded-lg bg-white p-8 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+      <div className="w-full max-w-sm rounded-xl bg-white p-8 border-[1.5px] border-slate-300 dark:bg-slate-900 dark:border-slate-800">
         <Outlet />
       </div>
     </div>

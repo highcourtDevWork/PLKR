@@ -27,7 +27,7 @@ function Bubble({ role, children, note }: { role: AiMessage['role']; children: R
     <li className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
       <div
         className={`max-w-[85%] rounded-lg px-4 py-3 text-sm ${
-          mine ? 'bg-indigo-600 text-white' : 'bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800'
+          mine ? 'bg-indigo-600 text-white' : 'bg-white border-[1.5px] border-slate-300 dark:bg-slate-900 dark:border-slate-800'
         }`}
       >
         <span className="sr-only">{mine ? 'You:' : 'Assistant:'}</span>

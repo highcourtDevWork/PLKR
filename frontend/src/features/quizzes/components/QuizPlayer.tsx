@@ -188,7 +188,7 @@ export function QuizPlayer({ attempt }: { attempt: QuizAttemptDetail }) {
         })}
       </nav>
 
-      <section aria-labelledby="current-question" className="space-y-5 rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+      <section aria-labelledby="current-question" className="space-y-5 rounded-xl bg-white p-6 border-[1.5px] border-slate-300 dark:bg-slate-900 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-2">
           <h2 id="current-question" className="text-sm font-semibold text-slate-500">
             Question {index + 1} of {attempt.question_count}

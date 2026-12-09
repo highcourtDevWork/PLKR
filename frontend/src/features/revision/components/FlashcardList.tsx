@@ -7,7 +7,7 @@ import { StateBadge } from './badges'
 /** Flashcard rows for the flashcards page and the topic Flashcards tab. */
 export function FlashcardList({ cards, showTopic = true }: { cards: Flashcard[]; showTopic?: boolean }) {
   return (
-    <ul className="divide-y divide-slate-200 rounded-lg bg-white shadow-sm ring-1 ring-slate-200 dark:divide-slate-800 dark:bg-slate-900 dark:ring-slate-800">
+    <ul className="divide-y divide-slate-200 rounded-xl bg-white border-[1.5px] border-slate-300 dark:divide-slate-800 dark:bg-slate-900 dark:border-slate-800">
       {cards.map((c) => (
         <li key={c.id}>
           <Link to={`/flashcards/${c.id}`} className="block p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50">

@@ -142,7 +142,7 @@ export function MarkdownEditor({ label, value, onChange, error, compact = false 
         {mode !== 'write' && (
           <section
             aria-label="Preview"
-            className={`${height} overflow-auto rounded-md bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800`}
+            className={`${height} overflow-auto rounded-md bg-white px-5 py-4 border-[1.5px] border-slate-300 dark:bg-slate-900 dark:border-slate-800`}
           >
             {value.trim() ? <Markdown>{value}</Markdown> : <p className="text-sm text-slate-400">Nothing to preview yet.</p>}
           </section>
