@@ -9,6 +9,11 @@ Status: **Approved 2026-11-27** · Source spec: [requirements.md](requirements.m
 4. Coding questions are evaluated by AI only; no code execution.
 5. Notes are stored as Markdown, with a toolbar and live preview.
 
+## Product direction (2026-12-10)
+6. **Weekend learning cycle.** LearnOS is built around using Saturdays and Sundays to learn work-related skills and to measure progress every week (see §2a).
+7. Feature work resumes on the **Laravel PHP** backend. The Laravel Rust port ([rust-port.md](rust-port.md)) stays paused.
+8. Next, in order: missing technology paths (seeded content), **Weekend Sprint** (Phase 11), then interview prep (Phase 8).
+
 ## 1. Problem
 
 Most learning tools measure how much you *consume* (pages read, videos watched). Retention and understanding come from *retrieval*: recalling, explaining and applying knowledge at spaced intervals. Today a self-directed learner juggles separate tools for notes, flashcards, quizzes, interview prep and language practice, and none of them shares one model of what the learner actually knows.
@@ -23,11 +28,28 @@ LearnOS is one workspace where a learner:
 5. Sees **measured understanding** (retention, accuracy, mastery per topic) rather than activity counts.
 6. Uses an AI assistant to explain, generate, evaluate and interview, always through a review step and never as a black box.
 
+## 2a. The weekend cycle
+
+The primary user is a working software or web developer who studies on **Saturdays and Sundays** and wants to see, week by week, that they are improving. Every weekend follows the same loop:
+
+| Goal | How LearnOS supports it |
+|---|---|
+| **Weekly learning** | A weekend plan picks the topics for this week from the paths the user follows: new topics on Saturday, practice and revision on Sunday |
+| **Interview preparation** | Interview-oriented paths per technology, a question bank, and mock interviews with follow-ups (Phase 8) |
+| **Real-world practice** | Coding, scenario, debugging and architecture questions; coding challenges reviewed by AI (Phase 8, no code execution) |
+| **Problem-solving** | Practical problems developers meet at work, as scenario and debugging questions inside each path |
+| **Technology coverage** | Paths for frontend, backend, databases, APIs, system design, architecture, DevOps, security, testing and emerging technology (AI/LLM apps) |
+| **Self-evaluation** | A weekly assessment quiz over the week's topics, mock interviews, spaced-repetition retention, and a weekly report with history |
+| **Practical recommendations** | The weekly report names weak topics and suggests what to study and revise next weekend; the AI assistant explains tools and best practices |
+
+Success means the weekly report shows rising assessment scores and mastery over the weeks, and the user feels ready for technical interviews.
+
 ## 3. Users
 
 | Persona | Need |
 |---|---|
-| **Self-taught developer** (primary) | Learn PHP/Laravel/MySQL/JS/DSA/system design deeply; prepare for technical interviews |
+| **Working developer, weekend learner** (primary) | Study on Saturdays and Sundays across the whole stack, practise real-world problems, prepare for technical interviews, and see weekly progress |
+| **Self-taught developer** | Learn PHP/Laravel/MySQL/JS/DSA/system design deeply; prepare for technical interviews |
 | **Job seeker** | Mock interviews with follow-ups, a weakness report, and targeted revision before a real interview date |
 | **Non-native English professional** | IT vocabulary, professional writing, speaking practice, English interviews |
 | **General learner** | Any subject; the methods are subject-agnostic |
@@ -60,6 +82,13 @@ The design assumes **multi-user capable, single-user first**: each user owns the
 - Quiz engine: topic, module, subject and mixed quizzes; random selection; difficulty filter; timed mode; explanations; attempt history
 - Dashboard: due reviews, streak, daily and weekly goals, weak topics, recent topics, retention stats
 - AI foundation: provider-independent client, explain topic (by level), generate notes, generate questions into a **review queue**, evaluate free-text answers
+
+### Weekend Sprint (Phase 11, next to build)
+- Study days and hours per day in settings (default Saturday and Sunday)
+- A weekly plan of topics from the followed paths: learning on the first study day, practice and revision on the second
+- A weekly assessment quiz over the week's topics
+- A weekly report (score, topics completed, weak topics, recommendations) with week-by-week history
+- Design is written and approved before it is built
 
 ### Post-MVP (phases 8–10)
 - Interview preparation: profiles, mock sessions, follow-ups, coding challenges with AI complexity evaluation, reports, recommended revision

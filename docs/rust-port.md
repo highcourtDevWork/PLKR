@@ -1,5 +1,7 @@
 # Rust port – R0 feasibility spike
 
+**Paused (2026-12-10):** feature work resumed on the PHP backend (weekend learning cycle, see [prd.md](prd.md)). The port resumes later from this plan.
+
 **Status (2026-12-03):** spike done on branch `rust-r0-spike`, nothing committed. The PHP backend is untouched and still serves the app on :8000.
 **Question:** can `backend/` (Laravel 13 PHP) be ported, module by module, to Laravel for Rust (`laravel-rust` 0.1.5, Axum/Tokio) without changing the API contract the React SPA depends on?
 **Short answer:** yes for the HTTP and database layer, which matched PHP byte for byte on the slice built. The risks are the cutover period (two backends sharing one SPA session) and a 0.1 framework with no soft deletes, no SMTP transport and a young ecosystem. Details and the plan follow.
