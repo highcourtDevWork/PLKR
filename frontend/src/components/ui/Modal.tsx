@@ -56,12 +56,14 @@ interface ConfirmDialogProps {
   title: string
   message: ReactNode
   confirmLabel?: string
+  /** The confirm button: red for destructive actions (default), or the primary style. */
+  confirmVariant?: 'danger' | 'primary'
   loading?: boolean
   onConfirm: () => void
   onClose: () => void
 }
 
-export function ConfirmDialog({ open, title, message, confirmLabel = 'Delete', loading, onConfirm, onClose }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, title, message, confirmLabel = 'Delete', confirmVariant = 'danger', loading, onConfirm, onClose }: ConfirmDialogProps) {
   return (
     <Modal open={open} title={title} onClose={onClose}>
       <div className="text-sm text-slate-600 dark:text-slate-300">{message}</div>
@@ -69,7 +71,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Delete', l
         <Button variant="secondary" onClick={onClose}>
           Cancel
         </Button>
-        <Button variant="danger" loading={loading} onClick={onConfirm}>
+        <Button variant={confirmVariant} loading={loading} onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </div>

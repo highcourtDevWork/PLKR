@@ -10,6 +10,13 @@ export const studySettingsSchema = z.object({
 })
 export type StudySettingsInput = z.infer<typeof studySettingsSchema>
 
+// Mirrors the study_weekdays and study_minutes_per_day rules of UpdateSettingsRequest.
+export const weekendSettingsSchema = z.object({
+  study_weekdays: z.array(z.number().int().min(1).max(7)).min(1, 'Choose at least one study day.'),
+  study_minutes_per_day: z.number('Enter a number.').int().min(30, 'Minimum is 30 minutes.').max(720, 'Maximum is 720 minutes.'),
+})
+export type WeekendSettingsInput = z.infer<typeof weekendSettingsSchema>
+
 // Mirrors Fortify's UpdateUserPassword (PUT /auth/user/password).
 export const changePasswordSchema = z
   .object({

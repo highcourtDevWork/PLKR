@@ -37,6 +37,9 @@ export const routes: RouteObject[] = [
             element: <AppLayout />,
             children: [
               { path: '/', lazy: page(() => import('@/features/dashboard/pages/DashboardPage')) },
+              { path: '/weekend', lazy: page(() => import('@/features/weekend/pages/WeekendPage')) },
+              { path: '/weekend/history', lazy: page(() => import('@/features/weekend/pages/WeekHistoryPage')) },
+              { path: '/weekend/:planId', lazy: page(() => import('@/features/weekend/pages/WeekPlanPage')) },
               { path: '/paths', lazy: page(() => import('@/features/learning-paths/pages/PathsPage')) },
               { path: '/paths/:pathId', lazy: page(() => import('@/features/learning-paths/pages/PathPage')) },
               { path: '/topics/:topicId', lazy: page(() => import('@/features/learning-paths/pages/TopicPage')) },

@@ -13,6 +13,7 @@ interface NavItem {
 // Shown as tabs in the top bar.
 const primary: NavItem[] = [
   { label: 'Dashboard', to: '/', icon: '▣' },
+  { label: 'Weekend', to: '/weekend', icon: '◩', match: ['/weekend'] },
   { label: 'Learn', to: '/paths', icon: '▤', match: ['/paths', '/topics'] },
   { label: 'Review', to: '/review', icon: '◷' },
   { label: 'Notes', to: '/notes', icon: '✎', match: ['/notes'] },

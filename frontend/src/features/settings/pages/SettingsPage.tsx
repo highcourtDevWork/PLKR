@@ -5,6 +5,7 @@ import { useThemeStore, type Theme } from '@/stores/theme'
 import { ChangePasswordForm } from '../components/ChangePasswordForm'
 import { DeleteAccountForm } from '../components/DeleteAccountForm'
 import { StudySettingsForm } from '../components/StudySettingsForm'
+import { WeekendSettingsForm } from '../components/WeekendSettingsForm'
 
 const themes: { value: Theme; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -25,6 +26,10 @@ export default function SettingsPage() {
 
       <Card title="Study" description="How your reviews are scheduled and how your day is counted.">
         <StudySettingsForm user={user} />
+      </Card>
+
+      <Card title="Weekend sprint" description="When you study and for how long. Weekly plans are sized to this.">
+        <WeekendSettingsForm user={user} />
       </Card>
 
       <Card title="AI" description="The assistant, explanations and generators run on the server. Usage counts against a daily token budget.">
