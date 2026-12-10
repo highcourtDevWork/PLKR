@@ -9,6 +9,7 @@ use App\Models\Module;
 use App\Models\Question;
 use App\Models\Topic;
 use App\Models\User;
+use App\Models\WeeklyPlan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -28,15 +29,20 @@ class QuestionPicker
             QuizScope::Topic => Topic::find($id),
             QuizScope::Module => Module::find($id),
             QuizScope::LearningPath => LearningPath::find($id),
+            QuizScope::WeeklyPlan => WeeklyPlan::find($id),
         };
         if (! $root || Gate::forUser($user)->denies('view', $root)) {
             return null;
         }
 
+        // A weekly plan holds top-level topics; their subtopics are part of it.
+        $planTopicIds = $root instanceof WeeklyPlan ? $root->planTopics()->pluck('topic_id') : collect();
+
         $topics = match ($scope) {
             QuizScope::Topic => Topic::where('id', $id)->orWhere('parent_id', $id),
             QuizScope::Module => Topic::where('module_id', $id),
             QuizScope::LearningPath => Topic::whereHas('module', fn ($q) => $q->where('learning_path_id', $id)),
+            QuizScope::WeeklyPlan => Topic::whereIn('id', $planTopicIds)->orWhereIn('parent_id', $planTopicIds),
         };
 
         return $topics->pluck('id');

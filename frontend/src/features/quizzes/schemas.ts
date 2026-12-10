@@ -6,7 +6,7 @@ const optionalDifficulty = z.number().int().min(1).max(5).nullable().or(z.nan().
 
 export const quizSettingsSchema = z
   .object({
-    scope_type: z.enum(['topic', 'module', 'learning_path']),
+    scope_type: z.enum(['topic', 'module', 'learning_path', 'weekly_plan']),
     scope_id: z.number().int().positive('Choose what to quiz yourself on.'),
     mode: z.enum(['practice', 'assessment']),
     question_count: z.number({ error: 'Enter a number.' }).int().min(1, 'At least 1 question.').max(50, 'At most 50 questions.'),

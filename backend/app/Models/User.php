@@ -13,6 +13,7 @@ use Illuminate\Notifications\Notifiable;
 #[Fillable([
     'name', 'email', 'password',
     'timezone', 'desired_retention', 'daily_new_limit', 'daily_review_limit', 'ai_use_notes_context', 'settings',
+    'study_weekdays', 'study_minutes_per_day',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -32,6 +33,8 @@ class User extends Authenticatable
         'daily_review_limit' => 200,
         'ai_use_notes_context' => true,
         'settings' => null,
+        'study_weekdays' => null,
+        'study_minutes_per_day' => 180,
     ];
 
     protected static function booted(): void
@@ -97,6 +100,25 @@ class User extends Authenticatable
         return $this->hasMany(RevisionLog::class);
     }
 
+    /** @return HasMany<WeeklyPlan, $this> */
+    public function weeklyPlans(): HasMany
+    {
+        return $this->hasMany(WeeklyPlan::class);
+    }
+
+    /**
+     * The ISO weekdays (1 = Monday ... 7 = Sunday) the user studies on, sorted. Saturday and Sunday by default.
+     *
+     * @return list<int>
+     */
+    public function studyWeekdays(): array
+    {
+        $days = array_values(array_unique(array_map('intval', $this->study_weekdays ?: [6, 7])));
+        sort($days);
+
+        return $days;
+    }
+
     /** @return HasMany<Tag, $this> */
     public function tags(): HasMany
     {
@@ -116,6 +138,8 @@ class User extends Authenticatable
             'daily_review_limit' => 'integer',
             'ai_use_notes_context' => 'boolean',
             'settings' => 'array',
+            'study_weekdays' => 'array',
+            'study_minutes_per_day' => 'integer',
         ];
     }
 }

@@ -10,7 +10,7 @@ All paths are relative to `/api/v1`. Conventions are in [README.md](README.md). 
 | POST | `/auth/logout` | Logout |
 | POST | `/auth/forgot-password` · `/auth/reset-password` | Password reset |
 | GET | `/me` | Current user + settings |
-| PATCH | `/me/settings` | timezone, desired_retention, daily limits, ai_use_notes_context |
+| PATCH | `/me/settings` | timezone, desired_retention, daily limits, ai_use_notes_context, study_weekdays, study_minutes_per_day |
 | PUT | `/auth/user/password` | Change password (Fortify) |
 | DELETE | `/me` | Delete account (password confirm) |
 
@@ -108,6 +108,17 @@ Endpoints that call the model are rate-limited per user (429), return 503 withou
 | POST | `/ai/generations` | `{ kind: questions|notes|flashcards|examples, topic_id, params }` → 202 generation |
 | GET | `/ai/generations` · `/ai/generations/{generation}` | Status, params, output (created ids), error, tokens |
 | GET | `/ai/usage` | `configured`, provider, model, today's tokens vs budget, `resets_at` |
+
+## Weekend Sprint (Ph 11, built; exact contract in [weekend.md](weekend.md))
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/weekly-plans/current` | This week's plan (or null) and study days |
+| GET | `/weekly-plans` | Week history, newest first |
+| POST | `/weekly-plans` | Plan the current week from 1–3 focus paths |
+| GET · DELETE | `/weekly-plans/{id}` | Plan detail · discard an unfinished plan |
+| POST | `/weekly-plans/{id}/assessment` | Start (or resume) the 20-question, 30-minute weekly assessment |
+| POST | `/weekly-plans/{id}/complete` | Finish the week: report and recommendations |
+| POST | `/weekly-plans/{id}/coach` | **AI** coaching summary of a finished week |
 
 ## Interviews (Ph 8)
 | Method | Path | Notes |

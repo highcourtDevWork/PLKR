@@ -2,7 +2,7 @@
 import type { QuestionCategory, QuestionType, Reference } from '@/features/questions/types'
 
 export type QuizMode = 'practice' | 'assessment'
-export type QuizScopeType = 'topic' | 'module' | 'learning_path'
+export type QuizScopeType = 'topic' | 'module' | 'learning_path' | 'weekly_plan'
 export type AttemptStatus = 'in_progress' | 'submitted' | 'graded'
 
 export interface QuizScope {
@@ -79,4 +79,4 @@ export interface QuizAttemptDetail extends QuizAttempt {
   questions: AttemptQuestion[]
 }
 
-export const SCOPE_LABELS: Record<QuizScopeType, string> = { topic: 'Topic', module: 'Module', learning_path: 'Learning path' }
+export const SCOPE_LABELS: Record<QuizScopeType, string> = { topic: 'Topic', module: 'Module', learning_path: 'Learning path', weekly_plan: 'Weekly plan' }

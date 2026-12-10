@@ -35,6 +35,8 @@
 |---|---|---|
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | Auth (guest only) | 0 |
 | `/` | Dashboard | 0 (shell) → 6 |
+| `/weekend` | **Weekend Sprint**: plan form (choose 1–3 focus paths) until the week is planned; then the board: learning day column(s), practice day column with weak topics and a checklist (reviews, weekly assessment, finish), progress bar, report and AI coach when finished. "Weekend" tab right after Dashboard | 11 |
+| `/weekend/history`, `/weekend/:planId` | Past weeks with score and change from the week before; one week's plan and report | 11 |
 | `/paths` | Paths grid (own + system) | 1 |
 | `/paths/:pathId` | Path overview: modules and topics tree, progress bars, levels | 1 |
 | `/topics/:topicId` | **Topic workspace** with tabs: Overview · Notes · Flashcards · Questions · Resources · Progress | 1–5 |
@@ -55,7 +57,7 @@
 | `/interviews/sessions/:id/report` | Report: rubric radar, strengths and weaknesses, recommended revision | 8 |
 | `/english` | Today: daily words, writing prompt, speaking prompt | 9 |
 | `/english/vocabulary`, `/english/practice/:kind`, `/english/history` | | 9 |
-| `/settings` | Profile, study settings, AI and privacy, theme, account deletion | 0 → 6 |
+| `/settings` | Profile, study settings, weekend sprint (study days, minutes per day), AI and privacy, theme, account deletion | 0 → 11 |
 
 Every data view has **Skeleton** (loading), **ErrorState** with a retry button, and **EmptyState** with a primary call to action (e.g. "No notes yet — write your first note").
 

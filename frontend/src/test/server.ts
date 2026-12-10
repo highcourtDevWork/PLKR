@@ -11,6 +11,8 @@ export const testUser: User = {
   daily_new_limit: 20,
   daily_review_limit: 200,
   ai_use_notes_context: true,
+  study_weekdays: [6, 7],
+  study_minutes_per_day: 180,
   settings: {},
   created_at: '2026-11-27T10:00:00Z',
 }

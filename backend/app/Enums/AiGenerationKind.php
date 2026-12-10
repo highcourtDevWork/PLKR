@@ -14,6 +14,7 @@ enum AiGenerationKind: string
     case Examples = 'examples';
     case Explain = 'explain';
     case Evaluation = 'evaluation';
+    case Coach = 'coach'; // POST /weekly-plans/{plan}/coach
 
     /** @return list<self> */
     public static function requestable(): array

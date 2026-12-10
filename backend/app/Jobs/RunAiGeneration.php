@@ -70,7 +70,7 @@ class RunAiGeneration implements ShouldQueue
             AiGenerationKind::Flashcards => GenerateFlashcards::class,
             AiGenerationKind::Notes, AiGenerationKind::Examples => GenerateNote::class,
             AiGenerationKind::Evaluation => GradeOpenAnswers::class,
-            AiGenerationKind::Explain => throw new LogicException('Explanations are not queued.'),
+            AiGenerationKind::Explain, AiGenerationKind::Coach => throw new LogicException('Explanations and coach summaries are not queued.'),
         });
     }
 }

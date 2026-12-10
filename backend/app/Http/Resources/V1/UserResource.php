@@ -25,6 +25,8 @@ class UserResource extends JsonResource
             'daily_new_limit' => $this->daily_new_limit,
             'daily_review_limit' => $this->daily_review_limit,
             'ai_use_notes_context' => $this->ai_use_notes_context,
+            'study_weekdays' => $this->studyWeekdays(),
+            'study_minutes_per_day' => $this->study_minutes_per_day,
             'settings' => $this->settings ?? (object) [],
             'created_at' => $this->created_at?->toIso8601ZuluString(),
         ];

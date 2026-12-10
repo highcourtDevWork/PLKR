@@ -33,7 +33,7 @@ All read endpoints (`GET`) and conversation create/rename/delete work without a 
 | `purpose` (conversation) | `assistant` (general study help), `explain` (step-by-step explainer), `tutor` (Socratic: asks questions, gives hints) |
 | `context_type` | `topic`, `note`, or `null` |
 | `role` (message) | `user`, `assistant` |
-| `kind` (generation) | requestable: `questions`, `notes`, `flashcards`, `examples`; recorded by other endpoints: `explain` (POST /ai/explain), `evaluation` (POST /quiz-attempts/{id}/ai-grade) |
+| `kind` (generation) | requestable: `questions`, `notes`, `flashcards`, `examples`; recorded by other endpoints: `explain` (POST /ai/explain), `evaluation` (POST /quiz-attempts/{id}/ai-grade), `coach` (POST /weekly-plans/{id}/coach, see [weekend.md](weekend.md)) |
 | `status` (generation) | `queued` → `running` → `succeeded` \| `failed` |
 | `finish_reason` | `stop`, `length` (cut off at the output cap), `content_filter`, `tool_calls`, `continue`, `error`, `cancelled`, `unknown`, or `null` |
 

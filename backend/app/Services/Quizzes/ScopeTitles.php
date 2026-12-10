@@ -8,6 +8,7 @@ use App\Models\Module;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\Topic;
+use App\Models\WeeklyPlan;
 use Illuminate\Support\Collection;
 
 /**
@@ -28,6 +29,7 @@ class ScopeTitles
                 QuizScope::Topic => Topic::whereIn('id', $ids)->pluck('title', 'id'),
                 QuizScope::Module => Module::whereIn('id', $ids)->pluck('title', 'id'),
                 QuizScope::LearningPath => LearningPath::whereIn('id', $ids)->pluck('title', 'id'),
+                QuizScope::WeeklyPlan => WeeklyPlan::whereIn('id', $ids)->pluck('week_start', 'id')->map(fn ($start) => 'Week of '.$start->format('j M Y')),
             };
         }
 

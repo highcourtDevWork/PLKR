@@ -17,6 +17,8 @@ Before any POST/PUT/PATCH/DELETE the SPA calls `GET /sanctum/csrf-cookie` once (
   "daily_new_limit": 20,
   "daily_review_limit": 200,
   "ai_use_notes_context": true,
+  "study_weekdays": [6, 7],          // ISO weekdays, sorted; [6, 7] until set (Weekend Sprint)
+  "study_minutes_per_day": 180,
   "settings": {},
   "created_at": "2026-11-27T10:00:00Z"
 }
@@ -39,5 +41,5 @@ Rules: password = Laravel `Password::default()` (min 8) + `confirmed`; email uni
 | Method | Path | Body | Success | Errors |
 |---|---|---|---|---|
 | GET | `/me` | – | 200 `{ data: User }` | 401 |
-| PATCH | `/me/settings` | any of: `timezone` (IANA), `desired_retention` (0.70–0.97), `daily_new_limit` (0–500), `daily_review_limit` (0–2000), `ai_use_notes_context` (bool), `settings` (object) | 200 `{ data: User }`; unknown fields ignored | 401, 422 |
+| PATCH | `/me/settings` | any of: `timezone` (IANA), `desired_retention` (0.70–0.97), `daily_new_limit` (0–500), `daily_review_limit` (0–2000), `ai_use_notes_context` (bool), `study_weekdays` (1–7 distinct integers 1–7), `study_minutes_per_day` (30–720), `settings` (object) | 200 `{ data: User }`; unknown fields ignored | 401, 422 |
 | DELETE | `/me` | `password` | 204; session ended, all user data cascades | 401, 422 on `password` |

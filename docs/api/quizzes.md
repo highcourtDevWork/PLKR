@@ -84,7 +84,7 @@ After submission:
 
 | Field | Rule |
 |---|---|
-| `scope_type`* | `topic`, `module` or `learning_path` |
+| `scope_type`* | `topic`, `module`, `learning_path`, or `weekly_plan` (a weekend plan's topics with their subtopics, see [weekend.md](weekend.md)) |
 | `scope_id`* | id of a topic, module or path the user can see |
 | `mode`* | `practice` or `assessment` |
 | `question_count`* | 1–50 (fewer if the scope has fewer matching questions) |

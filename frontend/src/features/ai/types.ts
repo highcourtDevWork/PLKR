@@ -7,7 +7,7 @@ export type AiPurpose = 'assistant' | 'explain' | 'tutor'
 export type AiContextType = 'topic' | 'note'
 export type AiMessageRole = 'user' | 'assistant'
 export type RequestableGenerationKind = 'questions' | 'notes' | 'flashcards' | 'examples'
-export type AiGenerationKind = RequestableGenerationKind | 'explain' | 'evaluation'
+export type AiGenerationKind = RequestableGenerationKind | 'explain' | 'evaluation' | 'coach'
 export type AiGenerationStatus = 'queued' | 'running' | 'succeeded' | 'failed'
 export type FinishReason = 'stop' | 'length' | 'content_filter' | 'tool_calls' | 'continue' | 'error' | 'cancelled' | 'unknown'
 

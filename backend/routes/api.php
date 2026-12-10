@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\V1\Revision\RevisionController;
 use App\Http\Controllers\Api\V1\Revision\RevisionLogController;
 use App\Http\Controllers\Api\V1\Revision\ScheduleController;
 use App\Http\Controllers\Api\V1\SearchController;
+use App\Http\Controllers\Api\V1\Weekend\WeeklyPlanController;
 use Illuminate\Support\Facades\Route;
 
 // Auth endpoints (login, logout, register, password reset/update, profile) are registered by Fortify under /api/v1/auth.
@@ -96,6 +97,15 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::delete('revision/schedules/{schedule}', [ScheduleController::class, 'destroy']);
     Route::get('revision/logs', [RevisionLogController::class, 'index']);
 
+    // Weekend Sprint (docs/api/weekend.md)
+    Route::get('weekly-plans/current', [WeeklyPlanController::class, 'current']);
+    Route::get('weekly-plans', [WeeklyPlanController::class, 'index']);
+    Route::post('weekly-plans', [WeeklyPlanController::class, 'store']);
+    Route::get('weekly-plans/{plan}', [WeeklyPlanController::class, 'show']);
+    Route::delete('weekly-plans/{plan}', [WeeklyPlanController::class, 'destroy']);
+    Route::post('weekly-plans/{plan}/assessment', [WeeklyPlanController::class, 'assessment']);
+    Route::post('weekly-plans/{plan}/complete', [WeeklyPlanController::class, 'complete']);
+
     // AI (docs/api/ai.md). Endpoints that call the model: rate-limited, 503 without a key, 429 over the daily budget.
     Route::get('ai/usage', UsageController::class);
     Route::get('ai/conversations', [ConversationController::class, 'index']);
@@ -111,5 +121,6 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('ai/conversations/{conversation}/messages', [MessageController::class, 'store']);
         Route::post('ai/generations', [GenerationController::class, 'store']);
         Route::post('quiz-attempts/{attempt}/ai-grade', AiGradeController::class);
+        Route::post('weekly-plans/{plan}/coach', [WeeklyPlanController::class, 'coach']);
     });
 });
