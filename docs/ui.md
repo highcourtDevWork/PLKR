@@ -39,7 +39,7 @@
 | `/weekend/history`, `/weekend/:planId` | Past weeks with score and change from the week before; one week's plan and report | 11 |
 | `/paths` | Paths grid (own + system) | 1 |
 | `/paths/:pathId` | Path overview: modules and topics tree, progress bars, levels | 1 |
-| `/topics/:topicId` | **Topic workspace** with tabs: Overview · Notes · Flashcards · Questions · Resources · Progress | 1–5 |
+| `/topics/:topicId` | **Topic workspace** with tabs: Overview · Notes · Resources · Flashcards · Questions · **Diagram** (Mermaid text + live preview, Draft diagram ✦) · **Code** (try-it editor: CodeMirror left, result right; Run for JavaScript and Python in a browser worker and HTML in a sandboxed frame; Review ✦). `?tab=diagram` / `?tab=code` open them directly | 1–5, workspace |
 | `/notes`, `/notes/new`, `/notes/:id` | Knowledge base list and editor (split Markdown/preview) | 2 |
 | `/questions`, `/questions/new`, `/questions/:id` | Question bank with a filter sidebar | 3 |
 | `/questions/review` | AI-generated questions awaiting approval (`?generation=` limits it to one generation): each with options, answer and explanation; Approve / Reject / Edit, plus Approve all / Reject all for the shown page. The Questions page links to it ("N awaiting review") | 7 |

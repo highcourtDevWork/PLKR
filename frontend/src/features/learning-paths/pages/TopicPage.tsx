@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -31,7 +31,13 @@ const TABS = [
   { key: 'resources', label: 'Resources' },
   { key: 'flashcards', label: 'Flashcards' },
   { key: 'questions', label: 'Questions' },
+  { key: 'diagram', label: 'Diagram' },
+  { key: 'code', label: 'Code' },
 ] as const
+
+// Loaded on demand: they bring the diagram renderer, the code editor and the code runners.
+const DiagramTab = lazy(() => import('@/features/workspace/components/DiagramTab'))
+const CodeTab = lazy(() => import('@/features/workspace/components/CodeTab'))
 
 function StatusControl({ topic }: { topic: TopicDetail }) {
   const setStatus = useSetTopicStatus()
@@ -289,7 +295,7 @@ export default function TopicPage() {
   const { data: topic, isPending, isError, error, refetch } = useTopic(topicId)
   const [params, setParams] = useSearchParams()
   const tabParam = params.get('tab')
-  const tab = tabParam === 'resources' || tabParam === 'notes' || tabParam === 'questions' || tabParam === 'flashcards' ? tabParam : 'overview'
+  const tab = TABS.find((t) => t.key === tabParam)?.key ?? 'overview'
   const [editing, setEditing] = useState(false)
   const navigate = useNavigate()
   const [aiDialog, setAiDialog] = useState<'explain' | 'generate' | null>(null)
@@ -458,6 +464,8 @@ export default function TopicPage() {
                   {t.key === 'notes' && topic.notes_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.notes_count}</span>}
                   {t.key === 'questions' && topic.questions_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.questions_count}</span>}
                   {t.key === 'flashcards' && topic.flashcards_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.flashcards_count}</span>}
+                  {t.key === 'diagram' && topic.diagrams_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.diagrams_count}</span>}
+                  {t.key === 'code' && topic.code_solutions_count > 0 && <span className="ml-1.5 text-xs text-slate-400">{topic.code_solutions_count}</span>}
                 </button>
               )
             })}
@@ -473,6 +481,10 @@ export default function TopicPage() {
             <Questions topicId={topic.id} />
           ) : tab === 'flashcards' ? (
             <Flashcards topicId={topic.id} />
+          ) : tab === 'diagram' || tab === 'code' ? (
+            <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" aria-busy="true" />}>
+              {tab === 'diagram' ? <DiagramTab key={topic.id} topicId={topic.id} topicTitle={topic.title} /> : <CodeTab key={topic.id} topicId={topic.id} />}
+            </Suspense>
           ) : (
             <Overview topic={topic} onEdit={() => setEditing(true)} />
           )}
