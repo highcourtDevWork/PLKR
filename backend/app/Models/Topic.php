@@ -58,6 +58,26 @@ class Topic extends Model
     }
 
     /**
+     * Users' own Mermaid diagrams on this topic. Private: always constrain to one user.
+     *
+     * @return HasMany<Diagram, $this>
+     */
+    public function diagrams(): HasMany
+    {
+        return $this->hasMany(Diagram::class);
+    }
+
+    /**
+     * Users' own code solutions on this topic. Private: always constrain to one user.
+     *
+     * @return HasMany<CodeSolution, $this>
+     */
+    public function codeSolutions(): HasMany
+    {
+        return $this->hasMany(CodeSolution::class);
+    }
+
+    /**
      * Notes filed under this topic. Notes are private: always constrain to one user.
      *
      * @return HasMany<Note, $this>

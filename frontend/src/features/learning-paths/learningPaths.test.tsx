@@ -138,6 +138,8 @@ describe('TopicPage', () => {
     notes_count: 0,
     questions_count: 0,
     flashcards_count: 0,
+    diagrams_count: 0,
+    code_solutions_count: 0,
     breadcrumb: { learning_path: { id: 1, title: 'My Laravel' }, module: { id: 10, title: 'Eloquent' }, parent: null },
     is_system: false,
     can_edit: true,

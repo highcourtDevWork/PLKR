@@ -109,6 +109,16 @@ Endpoints that call the model are rate-limited per user (429), return 503 withou
 | GET | `/ai/generations` · `/ai/generations/{generation}` | Status, params, output (created ids), error, tokens |
 | GET | `/ai/usage` | `configured`, provider, model, today's tokens vs budget, `resets_at` |
 
+## Topic workspace: Diagram and Code tabs (built; exact contract in [workspace.md](workspace.md))
+| Method | Path | Purpose |
+|---|---|---|
+| GET · POST | `/topics/{topic}/diagrams` | Own Mermaid diagrams on a topic · create |
+| PATCH · DELETE | `/diagrams/{id}` | Update · delete |
+| POST | `/topics/{topic}/diagrams/draft` | **AI** Mermaid draft (not saved) |
+| GET · POST | `/topics/{topic}/code-solutions` | Own code solutions on a topic · create |
+| PATCH · DELETE | `/code-solutions/{id}` | Update · delete |
+| POST | `/code-solutions/{id}/review` | **AI** code review (stored on the solution) |
+
 ## Weekend Sprint (Ph 11, built; exact contract in [weekend.md](weekend.md))
 | Method | Path | Purpose |
 |---|---|---|

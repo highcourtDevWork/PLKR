@@ -443,7 +443,7 @@ Index `(user_id, updated_at)`.
 Index `(ai_conversation_id, id)`. A conversation's `updated_at` is touched with every message, so the daily budget sums messages through `ai_conversations (user_id, updated_at)` (soft-deleted conversations included).
 
 ### ai_generations (AI work and its result)
-`user_id` FK (C), `kind` VARCHAR(32) (questions, notes, flashcards, examples, explain, evaluation, coach; interview_report, feynman_eval later), `topic_id` FK (N) NULL, `subject_type` / `subject_id` NULL (`quiz_attempt` for an evaluation, which grades a whole attempt's written answers), `params` JSON (validated params + `prompt` version), `status` VARCHAR(16) (queued, running, succeeded, failed), `output` JSON NULL (created ids), `error` TEXT NULL, `provider` VARCHAR(32), `model` VARCHAR(64), `input_tokens` / `output_tokens` INT UNSIGNED default 0, `completed_at` NULL.
+`user_id` FK (C), `kind` VARCHAR(32) (questions, notes, flashcards, examples, explain, evaluation, coach, diagram, code_review; interview_report, feynman_eval later), `topic_id` FK (N) NULL, `subject_type` / `subject_id` NULL (`quiz_attempt` for an evaluation, which grades a whole attempt's written answers), `params` JSON (validated params + `prompt` version), `status` VARCHAR(16) (queued, running, succeeded, failed), `output` JSON NULL (created ids), `error` TEXT NULL, `provider` VARCHAR(32), `model` VARCHAR(64), `input_tokens` / `output_tokens` INT UNSIGNED default 0, `completed_at` NULL.
 Index `(user_id, status, created_at)`, `(user_id, created_at)` for the list and the daily token budget.
 `explain` rows record the synchronous `POST /ai/explain` (status succeeded at once) so its tokens count and the prompt version is kept.
 
@@ -452,6 +452,12 @@ Phase 7 also added `questions.ai_generation_id` (FK (N)) and `user_answers.ai_fe
 ### weekly_plans (Phase 11, per user and local week)
 `user_id` FK (C), `week_start` DATE (Monday of the user's local week), `learning_path_ids` JSON (the 1–3 focus paths), `status` VARCHAR(16) (active, completed), `assessment_attempt_id` FK→quiz_attempts (N) NULL, `report` JSON NULL (snapshot written when the week is finished), `coach_summary` MEDIUMTEXT NULL (AI), `completed_at` NULL.
 UNIQUE `(user_id, week_start)`: one plan per week; also serves the history (newest first) and the current-week lookup.
+
+### diagrams (SD, topic workspace)
+`user_id` FK (C), `topic_id` FK (C), `title` VARCHAR(150), `source` MEDIUMTEXT (Mermaid). Index `(topic_id, user_id)` for the topic tab. Always user-owned, also on system topics.
+
+### code_solutions (SD, topic workspace)
+`user_id` FK (C), `topic_id` FK (C), `title` VARCHAR(150), `language` VARCHAR(16) (php, javascript, typescript, python, html, sql, java, cpp), `code` MEDIUMTEXT, `review` MEDIUMTEXT NULL (latest AI review), `reviewed_at` NULL. Index `(topic_id, user_id)`. Code runs only in the browser, never on the server.
 
 ### weekly_plan_topics (Phase 11, no timestamps)
 `weekly_plan_id` FK (C), `topic_id` FK (C), `day` VARCHAR(16) (learn, practice), `reason` VARCHAR(16) (new, continue, carry_over, weak), `position` SMALLINT UNSIGNED.

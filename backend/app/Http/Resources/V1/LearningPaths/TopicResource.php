@@ -39,6 +39,8 @@ class TopicResource extends JsonResource
             'notes_count' => $this->whenCounted('notes'),
             'questions_count' => $this->whenCounted('questions'),
             'flashcards_count' => $this->whenCounted('flashcards'),
+            'diagrams_count' => $this->whenCounted('diagrams'),
+            'code_solutions_count' => $this->whenCounted('codeSolutions'),
             'breadcrumb' => $this->when($pathLoaded, fn () => [
                 'learning_path' => ['id' => $this->module->learningPath->id, 'title' => $this->module->learningPath->title],
                 'module' => ['id' => $this->module->id, 'title' => $this->module->title],

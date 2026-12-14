@@ -30,7 +30,7 @@ On `GET /learning-paths/{id}` the three counts are replaced by `modules` (the tr
     "progress": { "status": "in_progress", "mastery": 0, "last_studied_at": "…", "completed_at": null },
     "subtopics": [{ "id": 101, "parent_id": 100, "…": "same fields with progress, without subtopics" }] }] }]
 ```
-**TopicDetail** (`GET /topics/{id}`) = Topic + `progress`, `subtopics` (with progress), `resources_count` (own), `breadcrumb { learning_path {id,title}, module {id,title}, parent {id,title}|null }`, `is_system`, `can_edit`.
+**TopicDetail** (`GET /topics/{id}`) = Topic + `progress`, `subtopics` (with progress), `resources_count` (own), `diagrams_count` and `code_solutions_count` (own, see [workspace.md](workspace.md)), `breadcrumb { learning_path {id,title}, module {id,title}, parent {id,title}|null }`, `is_system`, `can_edit`.
 
 **TopicProgress**: `status` (`not_started|in_progress|completed`), `mastery` (0–100, computed from Phase 6; 0 until then), `last_studied_at`, `completed_at`. A topic with no row reports `not_started`.
 

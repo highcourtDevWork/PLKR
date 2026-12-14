@@ -41,6 +41,8 @@ class TopicController extends Controller
         ])->loadCount([
             'resources' => $forUser,
             'notes' => $forUser,
+            'diagrams' => $forUser,
+            'codeSolutions' => $forUser,
             'questions' => fn ($query) => $query
                 ->where(fn ($q) => $q->where('user_id', $userId)->orWhereNull('user_id'))
                 ->where('status', '!=', QuestionStatus::Archived),

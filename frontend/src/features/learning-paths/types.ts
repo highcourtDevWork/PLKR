@@ -36,6 +36,9 @@ export interface TopicDetail extends Topic {
   questions_count: number
   /** Own and built-in flashcards on this topic, not deleted. */
   flashcards_count: number
+  /** The user's own diagrams and code solutions on this topic. */
+  diagrams_count: number
+  code_solutions_count: number
   breadcrumb: {
     learning_path: { id: number; title: string }
     module: { id: number; title: string }

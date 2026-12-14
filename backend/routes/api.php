@@ -26,6 +26,8 @@ use App\Http\Controllers\Api\V1\Revision\RevisionLogController;
 use App\Http\Controllers\Api\V1\Revision\ScheduleController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\Weekend\WeeklyPlanController;
+use App\Http\Controllers\Api\V1\Workspace\CodeSolutionController;
+use App\Http\Controllers\Api\V1\Workspace\DiagramController;
 use Illuminate\Support\Facades\Route;
 
 // Auth endpoints (login, logout, register, password reset/update, profile) are registered by Fortify under /api/v1/auth.
@@ -58,6 +60,16 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::post('topics/{topic}/resources', [ResourceController::class, 'store']);
     Route::patch('resources/{resource}', [ResourceController::class, 'update']);
     Route::delete('resources/{resource}', [ResourceController::class, 'destroy']);
+
+    // Topic workspace: Diagram and Code tabs (docs/api/workspace.md)
+    Route::get('topics/{topic}/diagrams', [DiagramController::class, 'index']);
+    Route::post('topics/{topic}/diagrams', [DiagramController::class, 'store']);
+    Route::patch('diagrams/{diagram}', [DiagramController::class, 'update']);
+    Route::delete('diagrams/{diagram}', [DiagramController::class, 'destroy']);
+    Route::get('topics/{topic}/code-solutions', [CodeSolutionController::class, 'index']);
+    Route::post('topics/{topic}/code-solutions', [CodeSolutionController::class, 'store']);
+    Route::patch('code-solutions/{solution}', [CodeSolutionController::class, 'update']);
+    Route::delete('code-solutions/{solution}', [CodeSolutionController::class, 'destroy']);
 
     // Knowledge base (docs/api/notes.md)
     Route::apiResource('notes', NoteController::class)->except('update');
@@ -122,5 +134,7 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('ai/generations', [GenerationController::class, 'store']);
         Route::post('quiz-attempts/{attempt}/ai-grade', AiGradeController::class);
         Route::post('weekly-plans/{plan}/coach', [WeeklyPlanController::class, 'coach']);
+        Route::post('topics/{topic}/diagrams/draft', [DiagramController::class, 'draft']);
+        Route::post('code-solutions/{solution}/review', [CodeSolutionController::class, 'review']);
     });
 });

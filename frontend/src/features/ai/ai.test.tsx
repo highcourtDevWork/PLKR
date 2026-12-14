@@ -26,6 +26,8 @@ const topic: TopicDetail = {
   notes_count: 0,
   questions_count: 0,
   flashcards_count: 0,
+  diagrams_count: 0,
+  code_solutions_count: 0,
   breadcrumb: { learning_path: { id: 1, title: 'Laravel' }, module: { id: 10, title: 'Infrastructure' }, parent: null },
   is_system: true,
   can_edit: false,
