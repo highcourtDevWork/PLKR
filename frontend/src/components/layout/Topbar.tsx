@@ -17,7 +17,7 @@ export function Topbar() {
   useSearchShortcut(useCallback(() => setSearching(true), []))
 
   return (
-    <header className="sticky top-0 z-20 border-b-[1.5px] border-slate-300 bg-slate-50/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
+    <header className="sticky top-0 z-20 border-b-[1.5px] border-slate-300 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
       <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 sm:px-6">
         <button
           type="button"

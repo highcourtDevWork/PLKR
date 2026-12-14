@@ -8,13 +8,13 @@
 /*
  * "Paper and ink" theme. The app's components use slate (neutrals) and indigo (accent)
  * classes throughout, so the look is set here by redefining those two palettes:
- * slate is warm paper → ink, indigo is sage green. White is a warm paper tone.
+ * slate is warm paper → ink, indigo is sage green. Pages and cards are pure white for reading.
  */
 @theme {
   --font-sans: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Consolas, monospace;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  --color-white: #fcf9f3;
+  --color-white: #ffffff;
 
   --color-slate-50: #f4eee3;
   --color-slate-100: #ede5d6;
@@ -54,7 +54,7 @@
 
 @layer base {
   html {
-    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
   }
 }
 
