@@ -406,17 +406,17 @@ Soft-deleting a topic keeps its progress row (so a restore keeps it), so **every
 `user_id` FK (C), `period` VARCHAR(16) (daily, weekly), `metric` VARCHAR(32) (reviews, questions_answered, study_minutes, new_items, topics_completed), `target` INT UNSIGNED, `learning_path_id` FK (C) NULL, `is_active` BOOL.
 Index `(user_id, is_active)`.
 
-### interview_profiles (SD)
-`user_id` FK (C) NULL, `name` VARCHAR(150), `track` VARCHAR(32) (php, laravel, mysql, javascript, dsa, rest_api, system_design, problem_solving, communication, english, mixed), `seniority` VARCHAR(16), `duration_minutes` SMALLINT, `question_count` SMALLINT, `target_date` DATE NULL (a real upcoming interview), `config` JSON (topic_ids, categories, include_coding, follow_up_depth, language).
-Index `(user_id, target_date)`.
+### interview_profiles (SD, Phase 8 as built)
+`user_id` FK (C), `name` VARCHAR(150), `track` VARCHAR(32) (php, laravel, mysql, javascript, react, typescript, dsa, rest_api, system_design, architecture, devops, security, testing, problem_solving, communication, mixed), `seniority` VARCHAR(16) (junior, mid, senior), `target_date` DATE NULL (a real upcoming interview), `settings` JSON (question_count, follow_up_depth, duration_minutes, include_coding, learning_path_ids).
+Index `(user_id, target_date)`. Always user-owned: there are no system profiles (the track list lives in code).
 
-### interview_sessions
-`user_id` FK (C), `interview_profile_id` FK (N) NULL, `ai_conversation_id` FK (N) NULL, `status` VARCHAR(16) (scheduled, in_progress, evaluating, completed, abandoned), `scheduled_at` NULL, `started_at` NULL, `ended_at` NULL, `overall_score` DECIMAL(5,2) NULL, `report` JSON NULL (rubric scores, strengths, weaknesses, recommended topic_ids).
-Index `(user_id, status, scheduled_at)`.
+### interview_sessions (Phase 8 as built)
+`user_id` FK (C), `interview_profile_id` FK (N) NULL, `track`, `seniority`, `settings` JSON (the profile settings snapshot plus the `topic_ids` and `question_ids` chosen at the start), `status` VARCHAR(16) (in_progress, evaluating, completed), `started_at`, `expires_at` (started_at + duration; after it the interviewer may only end), `ended_at` NULL, `overall_score` DECIMAL(5,2) NULL (0-100, mean answer score × 10), `report` JSON NULL (closing, rubric, summary, strengths, weaknesses, recommendations, weak_topics).
+Index `(user_id, started_at)` for the history.
 
-### interview_responses
-`interview_session_id` FK (C), `parent_id` FK→self (C) NULL (follow-ups), `question_id` FK (N) NULL (AI follow-ups have no bank question), `position` SMALLINT, `prompt` TEXT, `answer_text` MEDIUMTEXT NULL, `code` MEDIUMTEXT NULL, `code_language` VARCHAR(32) NULL, `stated_time_complexity` / `stated_space_complexity` VARCHAR(64) NULL, `evaluation` JSON NULL, `score` DECIMAL(5,2) NULL, `answered_at`, `evaluated_at` NULL.
-Index `(interview_session_id, position)`.
+### interview_responses (Phase 8 as built)
+`interview_session_id` FK (C), `parent_id` FK→self (C) NULL (follow-ups), `question_id` FK (N) NULL (when asked from the bank), `topic_id` FK (N) NULL (weak-topic mapping; a follow-up keeps its question's topic), `position` SMALLINT, `kind` VARCHAR(16) (question, follow_up), `prompt` TEXT, `is_coding` BOOL, `code_language` VARCHAR(16) NULL, `answer_text` MEDIUMTEXT NULL, `code` MEDIUMTEXT NULL, `stated_time_complexity` / `stated_space_complexity` VARCHAR(64) NULL, `evaluation` JSON NULL (feedback, strengths, gaps), `score` TINYINT UNSIGNED NULL (0-10), `answered_at`, `evaluated_at` NULL.
+UNIQUE `(interview_session_id, position)`; index `(topic_id, score)` for weak topics.
 
 ### vocabulary_words
 `user_id` FK (C) NULL, `word` VARCHAR(100), `part_of_speech` VARCHAR(32) NULL, `definition` TEXT, `example` TEXT NULL, `ipa` VARCHAR(100) NULL, `cefr_level` VARCHAR(4) NULL, `domain` VARCHAR(32) (general, it, professional, interview).
@@ -443,7 +443,7 @@ Index `(user_id, updated_at)`.
 Index `(ai_conversation_id, id)`. A conversation's `updated_at` is touched with every message, so the daily budget sums messages through `ai_conversations (user_id, updated_at)` (soft-deleted conversations included).
 
 ### ai_generations (AI work and its result)
-`user_id` FK (C), `kind` VARCHAR(32) (questions, notes, flashcards, examples, explain, evaluation, coach, diagram, code_review; interview_report, feynman_eval later), `topic_id` FK (N) NULL, `subject_type` / `subject_id` NULL (`quiz_attempt` for an evaluation, which grades a whole attempt's written answers), `params` JSON (validated params + `prompt` version), `status` VARCHAR(16) (queued, running, succeeded, failed), `output` JSON NULL (created ids), `error` TEXT NULL, `provider` VARCHAR(32), `model` VARCHAR(64), `input_tokens` / `output_tokens` INT UNSIGNED default 0, `completed_at` NULL.
+`user_id` FK (C), `kind` VARCHAR(32) (questions, notes, flashcards, examples, explain, evaluation, coach, diagram, code_review, interview, interview_report; interview_report, feynman_eval later), `topic_id` FK (N) NULL, `subject_type` / `subject_id` NULL (`quiz_attempt` for an evaluation, which grades a whole attempt's written answers), `params` JSON (validated params + `prompt` version), `status` VARCHAR(16) (queued, running, succeeded, failed), `output` JSON NULL (created ids), `error` TEXT NULL, `provider` VARCHAR(32), `model` VARCHAR(64), `input_tokens` / `output_tokens` INT UNSIGNED default 0, `completed_at` NULL.
 Index `(user_id, status, created_at)`, `(user_id, created_at)` for the list and the daily token budget.
 `explain` rows record the synchronous `POST /ai/explain` (status succeeded at once) so its tokens count and the prompt version is kept.
 

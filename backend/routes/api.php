@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\V1\Ai\ExplainController;
 use App\Http\Controllers\Api\V1\Ai\GenerationController;
 use App\Http\Controllers\Api\V1\Ai\MessageController;
 use App\Http\Controllers\Api\V1\Ai\UsageController;
+use App\Http\Controllers\Api\V1\Interviews\InterviewProfileController;
+use App\Http\Controllers\Api\V1\Interviews\InterviewSessionController;
 use App\Http\Controllers\Api\V1\LearningPaths\LearningPathController;
 use App\Http\Controllers\Api\V1\LearningPaths\ModuleController;
 use App\Http\Controllers\Api\V1\LearningPaths\ResourceController;
@@ -118,6 +120,15 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::post('weekly-plans/{plan}/assessment', [WeeklyPlanController::class, 'assessment']);
     Route::post('weekly-plans/{plan}/complete', [WeeklyPlanController::class, 'complete']);
 
+    // Interview prep (docs/api/interviews.md)
+    Route::get('interview-profiles', [InterviewProfileController::class, 'index']);
+    Route::post('interview-profiles', [InterviewProfileController::class, 'store']);
+    Route::patch('interview-profiles/{profile}', [InterviewProfileController::class, 'update']);
+    Route::delete('interview-profiles/{profile}', [InterviewProfileController::class, 'destroy']);
+    Route::get('interview-sessions', [InterviewSessionController::class, 'index']);
+    Route::get('interview-sessions/{session}', [InterviewSessionController::class, 'show']);
+    Route::post('interview-sessions/{session}/end', [InterviewSessionController::class, 'end']);
+
     // AI (docs/api/ai.md). Endpoints that call the model: rate-limited, 503 without a key, 429 over the daily budget.
     Route::get('ai/usage', UsageController::class);
     Route::get('ai/conversations', [ConversationController::class, 'index']);
@@ -136,5 +147,8 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('weekly-plans/{plan}/coach', [WeeklyPlanController::class, 'coach']);
         Route::post('topics/{topic}/diagrams/draft', [DiagramController::class, 'draft']);
         Route::post('code-solutions/{solution}/review', [CodeSolutionController::class, 'review']);
+        Route::post('interview-sessions', [InterviewSessionController::class, 'store']);
+        Route::post('interview-sessions/{session}/answer', [InterviewSessionController::class, 'answer']);
+        Route::post('interview-sessions/{session}/report', [InterviewSessionController::class, 'report']);
     });
 });

@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Topics the user is struggling with, from recent practice: graded quiz answers with low accuracy, and
- * revision items they forgot ("Again"). Subtopics count toward their top-level topic, which is what plans hold.
+ * Topics the user is struggling with, from recent practice: graded quiz answers and mock-interview answers
+ * (score 0-10, counted as 0-1) with low accuracy, and revision items they forgot ("Again"). Subtopics count toward their top-level topic, which is what plans hold.
  */
 class WeakTopics
 {
@@ -30,7 +30,16 @@ class WeakTopics
             ->whereNotNull('user_answers.score')
             ->groupBy('questions.topic_id')
             ->selectRaw('questions.topic_id, SUM(user_answers.score) AS score_sum, COUNT(*) AS answered')
-            ->get();
+            ->get()
+            ->concat(DB::table('interview_responses')
+                ->join('interview_sessions', 'interview_sessions.id', '=', 'interview_responses.interview_session_id')
+                ->where('interview_sessions.user_id', $user->id)
+                ->where('interview_responses.answered_at', '>=', $since)
+                ->whereNotNull('interview_responses.score')
+                ->whereNotNull('interview_responses.topic_id')
+                ->groupBy('interview_responses.topic_id')
+                ->selectRaw('interview_responses.topic_id, SUM(interview_responses.score) / 10 AS score_sum, COUNT(*) AS answered')
+                ->get());
 
         $lapses = DB::table('revision_logs')
             ->join('revision_schedules', 'revision_schedules.id', '=', 'revision_logs.revision_schedule_id')

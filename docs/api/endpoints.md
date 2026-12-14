@@ -130,18 +130,17 @@ Endpoints that call the model are rate-limited per user (429), return 503 withou
 | POST | `/weekly-plans/{id}/complete` | Finish the week: report and recommendations |
 | POST | `/weekly-plans/{id}/coach` | **AI** coaching summary of a finished week |
 
-## Interviews (Ph 8)
-| Method | Path | Notes |
+## Interviews (Ph 8, built; exact contract in [interviews.md](interviews.md))
+| Method | Path | Purpose |
 |---|---|---|
-| GET / POST | `/interview-profiles` | System templates + own |
-| GET / PATCH / DELETE | `/interview-profiles/{profile}` | |
-| POST | `/interview-sessions` | `{ profile_id, scheduled_at? }`. Starts now unless scheduled |
-| GET | `/interview-sessions` | `filter[status]`, `sort=-started_at` |
-| GET | `/interview-sessions/{session}` | Responses tree + report |
-| POST | `/interview-sessions/{session}/start` | |
-| POST | `/interview-sessions/{session}/responses` | Answer the current prompt → evaluation + next prompt (follow-up or new question) |
-| POST | `/interview-sessions/{session}/finish` | Queues the report → 202 |
-| POST | `/interview-sessions/{session}/recommendations/apply` | Adds the recommended topics' items to the revision queue |
+| GET · POST | `/interview-profiles` | Own saved setups (real interview dates first) · create |
+| PATCH · DELETE | `/interview-profiles/{id}` | Update · delete |
+| GET | `/interview-sessions` | History, newest first |
+| POST | `/interview-sessions` | **AI** Start (from a profile or a setup): the first question |
+| GET | `/interview-sessions/{id}` | Session with turns; scores hidden until the report |
+| POST | `/interview-sessions/{id}/answer` | **AI** Answer: scored, then a follow-up, a new question or the end |
+| POST | `/interview-sessions/{id}/end` | End early |
+| POST | `/interview-sessions/{id}/report` | **AI** Write the report (retry after a failure) |
 
 ## English (Ph 9)
 | Method | Path | Notes |

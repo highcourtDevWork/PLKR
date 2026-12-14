@@ -100,6 +100,18 @@ class User extends Authenticatable
         return $this->hasMany(RevisionLog::class);
     }
 
+    /** @return HasMany<InterviewProfile, $this> */
+    public function interviewProfiles(): HasMany
+    {
+        return $this->hasMany(InterviewProfile::class);
+    }
+
+    /** @return HasMany<InterviewSession, $this> */
+    public function interviewSessions(): HasMany
+    {
+        return $this->hasMany(InterviewSession::class);
+    }
+
     /** @return HasMany<WeeklyPlan, $this> */
     public function weeklyPlans(): HasMany
     {
