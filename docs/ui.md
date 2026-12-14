@@ -52,9 +52,8 @@
 | `/analytics` | Activity heatmap, retention, accuracy trends, weak topics | 6 |
 | `/goals` | Goals (or inside Settings) | 6 |
 | `/assistant`, `/assistant/:conversationId` | AI chat: conversation list (rename, delete) and thread. Modes: assistant, explain, tutor (ask my notes: Phase 10); optional topic context. `/assistant?topic_id=` opens "New conversation" with that topic. Replies are not streamed: a "writing…" indicator shows meanwhile, and a failed send puts the text back in the composer | 7 / 10 |
-| `/interviews` | Profiles, upcoming (target dates, scheduled mocks), past sessions | 8 |
-| `/interviews/sessions/:id` | **Interview workspace**: prompt, answer box or code editor, complexity fields, timer, follow-ups | 8 |
-| `/interviews/sessions/:id/report` | Report: rubric radar, strengths and weaknesses, recommended revision | 8 |
+| `/interviews` | Start form (track, level, focus paths pre-selected by track, counts, coding, save as profile with a real interview date), upcoming and saved profiles with a countdown and Start, past interviews with scores | 8 |
+| `/interviews/sessions/:id` | **Interview room**: conversation, the current prompt with an answer box and dictation (browser speech recognition, when supported), code editor with Run (JavaScript, Python) and complexity fields for coding prompts, timer, End interview. After the end: the report is written automatically (retry on failure), then score /100, rubric bars, summary, strengths, weaknesses, next steps, weak topics and each question with its score and feedback | 8 |
 | `/english` | Today: daily words, writing prompt, speaking prompt | 9 |
 | `/english/vocabulary`, `/english/practice/:kind`, `/english/history` | | 9 |
 | `/settings` | Profile, study settings, weekend sprint (study days, minutes per day), AI and privacy, theme, account deletion | 0 → 11 |
