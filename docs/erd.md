@@ -207,7 +207,6 @@ erDiagram
   }
   vocabulary_words {
     bigint id PK
-    bigint user_id FK "null = system"
     varchar word
     varchar domain
   }
@@ -225,7 +224,7 @@ erDiagram
     bigint id PK
     bigint user_id FK
     varchar kind
-    json evaluation
+    json feedback
   }
   ai_conversations {
     bigint id PK
@@ -418,21 +417,20 @@ Index `(user_id, started_at)` for the history.
 `interview_session_id` FK (C), `parent_id` FK→self (C) NULL (follow-ups), `question_id` FK (N) NULL (when asked from the bank), `topic_id` FK (N) NULL (weak-topic mapping; a follow-up keeps its question's topic), `position` SMALLINT, `kind` VARCHAR(16) (question, follow_up), `prompt` TEXT, `is_coding` BOOL, `code_language` VARCHAR(16) NULL, `answer_text` MEDIUMTEXT NULL, `code` MEDIUMTEXT NULL, `stated_time_complexity` / `stated_space_complexity` VARCHAR(64) NULL, `evaluation` JSON NULL (feedback, strengths, gaps), `score` TINYINT UNSIGNED NULL (0-10), `answered_at`, `evaluated_at` NULL.
 UNIQUE `(interview_session_id, position)`; index `(topic_id, score)` for weak topics.
 
-### vocabulary_words
-`user_id` FK (C) NULL, `word` VARCHAR(100), `part_of_speech` VARCHAR(32) NULL, `definition` TEXT, `example` TEXT NULL, `ipa` VARCHAR(100) NULL, `cefr_level` VARCHAR(4) NULL, `domain` VARCHAR(32) (general, it, professional, interview).
-Indexes: `(domain, cefr_level)`, `(user_id, word)`.
+### vocabulary_words (Phase 9 as built)
+Seeded and shared, no `user_id`. `word` VARCHAR(100) UNIQUE, `part_of_speech` VARCHAR(32), `cefr_level` VARCHAR(4), `domain` VARCHAR(32) (it, professional, interview), `ipa` VARCHAR(100), `definition` TEXT, `example` TEXT. Words are introduced in `id` order.
 
-### user_vocabulary
-`user_id` FK (C), `vocabulary_word_id` FK (C), `flashcard_id` FK (N) NULL, `status` VARCHAR(16) (new, learning, known), `introduced_on` DATE.
+### user_vocabulary (Phase 9 as built)
+`user_id` FK (C), `vocabulary_word_id` FK (C), `flashcard_id` FK (N) NULL, `status` VARCHAR(16) (new, learning, known), `introduced_on` DATE NULL (the user's local day; null when picked from the word list).
 **UNIQUE `(user_id, vocabulary_word_id)`**; index `(user_id, introduced_on)` for "today's words".
 
-### practice_prompts (SD)
-`user_id` FK (C) NULL, `topic_id` FK (N) NULL, `kind` VARCHAR(32) (feynman, sentence, paragraph, reading, speaking, pronunciation, professional_writing), `title` VARCHAR(200), `body` MEDIUMTEXT (passage or instructions), `level` VARCHAR(16) NULL.
-Index `(kind, level)`.
+### practice_prompts (Phase 9 as built)
+Seeded and shared, no `user_id`. `kind` VARCHAR(32) (sentence, paragraph, email, speaking, interview), `title` VARCHAR(200), `level` VARCHAR(16), `body` TEXT (Markdown).
+UNIQUE `(kind, title)`.
 
-### practice_submissions
-`user_id` FK (C), `practice_prompt_id` FK (N) NULL, `topic_id` FK (N) NULL, `kind` VARCHAR(32), `response_text` MEDIUMTEXT NULL, `transcript` TEXT NULL, `audio_path` VARCHAR(255) NULL, `status` VARCHAR(16) (submitted, evaluating, evaluated, failed), `evaluation` JSON NULL, `score` DECIMAL(5,2) NULL.
-Index `(user_id, kind, created_at)`.
+### practice_submissions (Phase 9 as built)
+`user_id` FK (C), `practice_prompt_id` FK (N) NULL (null = the user's own text), `kind` VARCHAR(32), `response_text` TEXT, `is_spoken` BOOL, `feedback` JSON NULL, `score` TINYINT UNSIGNED NULL (0-100), `evaluated_at` NULL.
+Index `(user_id, created_at)` for the history.
 
 ### ai_conversations (SD)
 `user_id` FK (C), `purpose` VARCHAR(32) (assistant, explain, kb_qa, interview, tutor), `title` VARCHAR(200) NULL, `context_type` / `context_id` NULL (morph to topic or note, loose context so no FK), `provider`, `model` VARCHAR(64).

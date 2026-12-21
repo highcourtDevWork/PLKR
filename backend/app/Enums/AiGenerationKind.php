@@ -19,6 +19,7 @@ enum AiGenerationKind: string
     case CodeReview = 'code_review'; // POST /code-solutions/{solution}/review
     case Interview = 'interview'; // one interviewer turn (start or answer)
     case InterviewReport = 'interview_report'; // POST /interview-sessions/{session}/report
+    case EnglishFeedback = 'english_feedback'; // POST /practice-submissions/{submission}/feedback
 
     /** @return list<self> */
     public static function requestable(): array

@@ -142,13 +142,13 @@ Endpoints that call the model are rate-limited per user (429), return 503 withou
 | POST | `/interview-sessions/{id}/end` | End early |
 | POST | `/interview-sessions/{id}/report` | **AI** Write the report (retry after a failure) |
 
-## English (Ph 9)
+## English (built, [english.md](english.md))
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/english/daily-words` | Today's words (introduced lazily, idempotent per local day) |
-| GET | `/vocabulary` | `filter[domain]`, `filter[cefr_level]`, `filter[status]`, `filter[q]` |
-| POST | `/vocabulary` | Own word |
-| PATCH | `/vocabulary/{word}/status` | `{ status }`; `learning` creates a flashcard + schedule |
-| GET | `/practice-prompts` | `filter[kind]`, `filter[level]` |
-| POST | `/practice-submissions` | `{ prompt_id?, kind, response_text | transcript }` → 202 when AI evaluation is queued |
-| GET | `/practice-submissions` · `/practice-submissions/{submission}` | History + evaluation |
+| GET | `/english/daily-words` | Today's 5 words (introduced lazily, idempotent per local day) |
+| GET | `/vocabulary` | All words with the user's status; `filter[domain]`, `filter[status]`, `filter[q]` |
+| PATCH | `/vocabulary/{word}/status` | `learning` adds a flashcard to revision, `known` pauses it |
+| GET | `/practice-prompts` | `filter[kind]` |
+| GET | `/practice-submissions` · `/practice-submissions/{id}` | History and one text with its feedback |
+| POST | `/practice-submissions` | Save a text (no AI) |
+| POST | `/practice-submissions/{id}/feedback` | **AI** Feedback, once per text |

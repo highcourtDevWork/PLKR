@@ -71,7 +71,7 @@ class RunAiGeneration implements ShouldQueue
             AiGenerationKind::Notes, AiGenerationKind::Examples => GenerateNote::class,
             AiGenerationKind::Evaluation => GradeOpenAnswers::class,
             AiGenerationKind::Explain, AiGenerationKind::Coach, AiGenerationKind::Diagram, AiGenerationKind::CodeReview,
-            AiGenerationKind::Interview, AiGenerationKind::InterviewReport => throw new LogicException('Synchronous AI tasks are not queued.'),
+            AiGenerationKind::Interview, AiGenerationKind::InterviewReport, AiGenerationKind::EnglishFeedback => throw new LogicException('Synchronous AI tasks are not queued.'),
         });
     }
 }

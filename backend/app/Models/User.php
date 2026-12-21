@@ -106,6 +106,18 @@ class User extends Authenticatable
         return $this->hasMany(InterviewProfile::class);
     }
 
+    /** @return HasMany<UserVocabulary, $this> */
+    public function vocabulary(): HasMany
+    {
+        return $this->hasMany(UserVocabulary::class);
+    }
+
+    /** @return HasMany<PracticeSubmission, $this> */
+    public function practiceSubmissions(): HasMany
+    {
+        return $this->hasMany(PracticeSubmission::class);
+    }
+
     /** @return HasMany<InterviewSession, $this> */
     public function interviewSessions(): HasMany
     {

@@ -5,6 +5,9 @@ use App\Http\Controllers\Api\V1\Ai\ExplainController;
 use App\Http\Controllers\Api\V1\Ai\GenerationController;
 use App\Http\Controllers\Api\V1\Ai\MessageController;
 use App\Http\Controllers\Api\V1\Ai\UsageController;
+use App\Http\Controllers\Api\V1\English\PracticePromptController;
+use App\Http\Controllers\Api\V1\English\PracticeSubmissionController;
+use App\Http\Controllers\Api\V1\English\VocabularyController;
 use App\Http\Controllers\Api\V1\Interviews\InterviewProfileController;
 use App\Http\Controllers\Api\V1\Interviews\InterviewSessionController;
 use App\Http\Controllers\Api\V1\LearningPaths\LearningPathController;
@@ -129,6 +132,15 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
     Route::get('interview-sessions/{session}', [InterviewSessionController::class, 'show']);
     Route::post('interview-sessions/{session}/end', [InterviewSessionController::class, 'end']);
 
+    // English (docs/api/english.md)
+    Route::get('english/daily-words', [VocabularyController::class, 'daily']);
+    Route::get('vocabulary', [VocabularyController::class, 'index']);
+    Route::patch('vocabulary/{word}/status', [VocabularyController::class, 'updateStatus']);
+    Route::get('practice-prompts', PracticePromptController::class);
+    Route::get('practice-submissions', [PracticeSubmissionController::class, 'index']);
+    Route::post('practice-submissions', [PracticeSubmissionController::class, 'store']);
+    Route::get('practice-submissions/{submission}', [PracticeSubmissionController::class, 'show']);
+
     // AI (docs/api/ai.md). Endpoints that call the model: rate-limited, 503 without a key, 429 over the daily budget.
     Route::get('ai/usage', UsageController::class);
     Route::get('ai/conversations', [ConversationController::class, 'index']);
@@ -150,5 +162,6 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::post('interview-sessions', [InterviewSessionController::class, 'store']);
         Route::post('interview-sessions/{session}/answer', [InterviewSessionController::class, 'answer']);
         Route::post('interview-sessions/{session}/report', [InterviewSessionController::class, 'report']);
+        Route::post('practice-submissions/{submission}/feedback', [PracticeSubmissionController::class, 'feedback']);
     });
 });

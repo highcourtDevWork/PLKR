@@ -6,7 +6,7 @@ You need PHP 8.4+, Composer, Node.js with npm, Git, and MySQL 8+ (XAMPP works).
 ```bash
 git clone https://github.com/highcourtDevWork/PLKR.git
 cd PLKR
-git checkout phase-8-interviews   # until it is merged into main
+git checkout phase-9-english      # until it is merged into main
 ```
 
 ## 2. Create the databases
@@ -31,6 +31,7 @@ composer run dev            # API on :8000 and the queue worker
 | Seeder | Adds |
 |---|---|
 | `SystemContentSeeder`, `SystemQuestionSeeder` | The read-only "Laravel Fundamentals" path and its 25 questions |
+| `EnglishContentSeeder` | 100 words, 35 practice prompts, and the read-only path "English for software developers" with 34 questions |
 | `DatabaseSeeder` | A development login: `test@example.com` / `password` |
 | `LearningPathSeeder` | 15 editable paths (117 modules, 645 topics, 5 questions) for every user in the database |
 | `InterviewBankSeeder` | 29 more DSA topics and 110 interview questions with answers (85 DSA, 25 system design), in those paths |
