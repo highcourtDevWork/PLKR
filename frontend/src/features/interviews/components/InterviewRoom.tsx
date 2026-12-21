@@ -7,7 +7,7 @@ import { runCode, type OutputLine, type RunnableLanguage } from '@/features/work
 import { LANGUAGES, languageInfo, type CodeLanguage } from '@/features/workspace/types'
 import { toApiError } from '@/lib/errors'
 import { useAnswerTurn, useEndSession } from '../hooks/useInterviews'
-import { useSpeechRecognition } from '../hooks/useSpeechRecognition'
+import { useSpeechRecognition } from '@/hooks/useSpeechRecognition'
 import type { InterviewSession, InterviewTurn } from '../types'
 
 const CodeEditor = lazy(() => import('@/features/workspace/components/CodeEditor'))

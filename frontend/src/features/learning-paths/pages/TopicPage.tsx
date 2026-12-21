@@ -8,6 +8,7 @@ import { AiButton, AiOffHint } from '@/features/ai/components/AiGate'
 import { ExplainModal } from '@/features/ai/components/ExplainModal'
 import { GenerateModal } from '@/features/ai/components/GenerateModal'
 import { GenerationStatus } from '@/features/ai/components/GenerationStatus'
+import { Markdown } from '@/features/notes/components/Markdown'
 import { NoteList } from '@/features/notes/components/NoteList'
 import { useNotes } from '@/features/notes/hooks/useNotes'
 import { QuestionList } from '@/features/questions/components/QuestionList'
@@ -85,7 +86,9 @@ function Overview({ topic, onEdit }: { topic: TopicDetail; onEdit: () => void })
           )}
         </div>
         {topic.summary ? (
-          <p className="mt-2 text-sm whitespace-pre-line text-slate-600 dark:text-slate-300">{topic.summary}</p>
+          <div className="mt-2 text-sm">
+            <Markdown>{topic.summary}</Markdown>
+          </div>
         ) : (
           <p className="mt-2 text-sm text-slate-400">No summary yet.</p>
         )}

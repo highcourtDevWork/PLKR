@@ -30,7 +30,7 @@ function recognitionClass(): RecognitionConstructor | undefined {
  * Dictation with the browser's speech recognition (Chrome and Edge send the audio to their speech service).
  * `onText` receives each finished phrase; `interim` is the phrase being spoken.
  */
-export function useSpeechRecognition(onText: (text: string) => void) {
+export function useSpeechRecognition(onText: (text: string) => void, language = navigator.language || 'en-US') {
   const supported = typeof window !== 'undefined' && recognitionClass() !== undefined
   const [listening, setListening] = useState(false)
   const [interim, setInterim] = useState('')
@@ -47,7 +47,7 @@ export function useSpeechRecognition(onText: (text: string) => void) {
     const Ctor = recognitionClass()
     if (!Ctor) return
     const r = new Ctor()
-    r.lang = navigator.language || 'en-US'
+    r.lang = language
     r.continuous = true
     r.interimResults = true
     r.onresult = (event) => {
@@ -68,7 +68,7 @@ export function useSpeechRecognition(onText: (text: string) => void) {
     setError(null)
     setListening(true)
     r.start()
-  }, [])
+  }, [language])
 
   useEffect(() => () => recognition.current?.stop(), [])
 

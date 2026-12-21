@@ -26,7 +26,7 @@ const secondary: NavItem[] = [
   { label: 'Flashcards', to: '/flashcards', icon: '❏', match: ['/flashcards', '/review/schedules'] },
   { label: 'Assistant', to: '/assistant', icon: '✦', match: ['/assistant'] },
   { label: 'Interviews', to: '/interviews', icon: '☺', match: ['/interviews'] },
-  { label: 'English', icon: 'Aa' },
+  { label: 'English', to: '/english', icon: 'Aa', match: ['/english'] },
   { label: 'Analytics', icon: '▥' },
   { label: 'Settings', to: '/settings', icon: '⚙' },
 ]
