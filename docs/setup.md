@@ -1,0 +1,56 @@
+# Set up LearnOS on another machine
+
+You need PHP 8.4+, Composer, Node.js with npm, Git, and MySQL 8+ (XAMPP works).
+
+## 1. Get the code
+```bash
+git clone https://github.com/highcourtDevWork/PLKR.git
+cd PLKR
+git checkout phase-8-interviews   # until it is merged into main
+```
+
+## 2. Create the databases
+In phpMyAdmin or the `mysql` client:
+```sql
+CREATE DATABASE learnos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE learnos_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;  -- used by the tests
+```
+
+## 3. Backend
+```bash
+cd backend
+composer install
+cp .env.example .env        # then set DB_USERNAME / DB_PASSWORD, and GEMINI_API_KEY for the AI features
+php artisan key:generate
+php artisan migrate --seed
+composer run dev            # API on :8000 and the queue worker
+```
+
+`migrate` creates every table. `--seed` adds:
+
+| Seeder | Adds |
+|---|---|
+| `SystemContentSeeder`, `SystemQuestionSeeder` | The read-only "Laravel Fundamentals" path and its 25 questions |
+| `DatabaseSeeder` | A development login: `test@example.com` / `password` |
+| `LearningPathSeeder` | 15 editable paths (117 modules, 645 topics, 5 questions) for every user in the database |
+
+## 4. Frontend
+In a second terminal:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open **http://localhost:5173** (not 127.0.0.1, or sign-in fails). If you use another port, change `FRONTEND_URL` and `SANCTUM_STATEFUL_DOMAINS` in `backend/.env` to match.
+
+## 5. Use your own account
+Register in the app, then copy the paths into the new account:
+```bash
+php artisan db:seed --class=LearningPathSeeder
+```
+It is safe to run again: a path the user already has, or has deleted, is skipped by title.
+
+## What is not copied
+The repository is public, so accounts, passwords, sessions, API keys, progress, weekend plans, interviews and AI history are not in it. The seeder is a snapshot: later edits on one machine do not reach the other until `backend/database/seeders/data/learning_paths.json` is updated and pushed.
+
+Do not run plain `php artisan db:seed` in production: it creates the test login. See [deployment.md](deployment.md).

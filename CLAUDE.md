@@ -111,7 +111,7 @@ For each phase: state the objective → list the affected modules and tables →
 | `backend/` | `composer run dev` | API on :8000 + queue listener |
 | `backend/` | `php artisan test` | Pest suite (MySQL database `learnos_test`, must exist). Tests that hit FULLTEXT go in `tests/FullText` (committed rows, `DatabaseTruncation`) |
 | `backend/` | `vendor/bin/pint` · `vendor/bin/phpstan analyse --memory-limit=1G` | Format · static analysis (Larastan level 6) |
-| `backend/` | `php artisan migrate` | Database `learnos` |
+| `backend/` | `php artisan migrate --seed` | Database `learnos`, plus the seeded learning paths. New machine: [docs/setup.md](docs/setup.md) |
 | `frontend/` | `npm run dev` | SPA on :5173, proxies `/api` and `/sanctum` to :8000. Open **http://localhost:5173** (not 127.0.0.1, or the cookies break) |
 | `frontend/` | `npm test` · `npx tsc -b` · `npm run lint` · `npm run build` | Vitest · typecheck · oxlint · production build |
 

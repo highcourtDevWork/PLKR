@@ -1,0 +1,5516 @@
+[
+  {
+    "title": "System design",
+    "level": "beginner",
+    "position": 0,
+    "modules": [
+      {
+        "title": "Singleton",
+        "position": 0,
+        "topics": []
+      },
+      {
+        "title": "Foundations",
+        "description": "What system design is and the vocabulary every later module builds on.",
+        "level": "beginner",
+        "position": 1,
+        "topics": [
+          {
+            "title": "What is system design",
+            "summary": "Designing the components, data flow and trade-offs of software that serves many users.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0,
+            "questions": [
+              {
+                "type": "single_choice",
+                "category": "concept",
+                "difficulty": 3,
+                "stem": "Which of the following best defines the primary goal of System Design in a large-scale software environment?",
+                "explanation": "System design focuses on architectural decisions, such as scalability, reliability, and maintainability, rather than just implementation details.",
+                "status": "approved",
+                "source": "ai",
+                "options": [
+                  {
+                    "is_correct": false,
+                    "body": "Writing efficient unit tests for individual functions.",
+                    "explanation": "This is part of software engineering/development, not high-level system design.",
+                    "position": 0
+                  },
+                  {
+                    "is_correct": false,
+                    "body": "Optimizing data structures and algorithms within a single microservice.",
+                    "explanation": "This is algorithmic optimization, not system-level design.",
+                    "position": 1
+                  },
+                  {
+                    "is_correct": true,
+                    "body": "Defining the architecture, components, and communication protocols to meet functional and non-functional requirements.",
+                    "explanation": "This encapsulates the holistic approach to designing scalable and robust systems.",
+                    "position": 2
+                  },
+                  {
+                    "is_correct": false,
+                    "body": "Selecting the best programming language for a specific feature request.",
+                    "explanation": "Language choice is a tactical decision, not a primary system design concern.",
+                    "position": 3
+                  }
+                ]
+              },
+              {
+                "type": "short_answer",
+                "category": "architecture",
+                "difficulty": 3,
+                "stem": "In the context of system design, why is it necessary to evaluate trade-offs when choosing between a relational database (RDBMS) and a NoSQL database?",
+                "expected_answer": "Choosing between RDBMS and NoSQL involves trading off ACID compliance and complex querying capabilities against horizontal scalability and flexible schema management. Designers must choose based on specific consistency, availability, and partitioning requirements of the application.",
+                "explanation": "System design is built upon evaluating trade-offs, as there is rarely a 'perfect' one-size-fits-all solution for data storage.",
+                "status": "pending_review",
+                "source": "ai"
+              },
+              {
+                "type": "single_choice",
+                "category": "scenario",
+                "difficulty": 3,
+                "stem": "You are designing a system that must maintain high availability during peak traffic. If you introduce a Load Balancer, what is a likely trade-off you must manage?",
+                "explanation": "Adding a load balancer introduces a new component that must be configured to handle health checks and maintain sticky sessions, potentially increasing architectural complexity.",
+                "status": "pending_review",
+                "source": "ai",
+                "options": [
+                  {
+                    "is_correct": false,
+                    "body": "It inherently increases data consistency across all database nodes.",
+                    "explanation": "A load balancer manages traffic to app servers, it does not manage data consistency.",
+                    "position": 0
+                  },
+                  {
+                    "is_correct": true,
+                    "body": "It adds a layer of complexity and potential configuration overhead to the system architecture.",
+                    "explanation": "Every component added to a system increases the operational surface area and potential failure points.",
+                    "position": 1
+                  },
+                  {
+                    "is_correct": false,
+                    "body": "It removes the need for caching layers.",
+                    "explanation": "Load balancers and caches serve distinct purposes in system performance.",
+                    "position": 2
+                  },
+                  {
+                    "is_correct": false,
+                    "body": "It decreases the latency of internal database queries.",
+                    "explanation": "Load balancers do not optimize back-end query performance.",
+                    "position": 3
+                  }
+                ]
+              },
+              {
+                "type": "short_answer",
+                "category": "concept",
+                "difficulty": 3,
+                "stem": "Explain the difference between horizontal and vertical scaling in system design and provide one scenario where horizontal scaling is preferred.",
+                "expected_answer": "Vertical scaling involves increasing the resources (CPU, RAM) of a single node, while horizontal scaling involves adding more nodes to the pool. Horizontal scaling is preferred in web applications that need to handle fluctuating user loads by distributing requests across many servers.",
+                "explanation": "Understanding scaling strategies is a foundational aspect of ensuring system reliability under load.",
+                "status": "pending_review",
+                "source": "ai"
+              },
+              {
+                "type": "single_choice",
+                "category": "interview",
+                "difficulty": 3,
+                "stem": "During a system design interview, you are asked about the 'CAP theorem'. Which statement correctly describes the trade-off it defines?",
+                "explanation": "The CAP theorem states that a distributed data store can only provide two out of three guarantees: Consistency, Availability, and Partition Tolerance.",
+                "status": "pending_review",
+                "source": "ai",
+                "options": [
+                  {
+                    "is_correct": false,
+                    "body": "Systems can achieve all three (Consistency, Availability, and Partition Tolerance) simultaneously in a distributed environment.",
+                    "explanation": "The CAP theorem explicitly forbids achieving all three simultaneously in the presence of network partitions.",
+                    "position": 0
+                  },
+                  {
+                    "is_correct": true,
+                    "body": "A system must choose between consistency and availability in the presence of a network partition.",
+                    "explanation": "When a network partition occurs, the system must either sacrifice consistency to stay available or stop responding to maintain consistency.",
+                    "position": 1
+                  },
+                  {
+                    "is_correct": false,
+                    "body": "Partition tolerance is optional and can be ignored in modern cloud environments.",
+                    "explanation": "Network partitions are inevitable in distributed systems, making partition tolerance a required design factor.",
+                    "position": 2
+                  },
+                  {
+                    "is_correct": false,
+                    "body": "The theorem applies exclusively to monolithic architectures.",
+                    "explanation": "The CAP theorem applies specifically to distributed systems.",
+                    "position": 3
+                  }
+                ]
+              }
+            ],
+            "subtopics": [
+              {
+                "title": "High-level vs low-level design",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "Functional vs non-functional requirements",
+                "level": "beginner",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Client-server architecture",
+            "summary": "How clients, servers and the network fit together in a request.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Request/response lifecycle",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "Stateless vs stateful servers",
+                "level": "beginner",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Monolith vs microservices",
+            "summary": "When one deployable is enough and when splitting services pays off.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "Modular monolith",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Service boundaries and ownership",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Costs of distribution",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Back-of-the-envelope estimation",
+            "summary": "Estimating QPS, storage, bandwidth and memory before designing.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 3,
+            "subtopics": [
+              {
+                "title": "Latency numbers every engineer should know",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Powers of two and capacity math",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Read/write ratios",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Trade-offs mindset",
+            "summary": "Every choice trades consistency, latency, cost, complexity or availability.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Networking and communication",
+        "description": "How requests travel and how services talk to each other.",
+        "level": "beginner",
+        "position": 2,
+        "topics": [
+          {
+            "title": "DNS",
+            "summary": "Resolving names to addresses, record types, TTLs and DNS-based routing.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "A, CNAME and other records",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "GeoDNS and failover",
+                "level": "beginner",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "HTTP, HTTPS and TLS",
+            "summary": "The protocol of the web, its versions, and how TLS secures it.",
+            "level": "beginner",
+            "estimated_minutes": 45,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "HTTP/1.1 vs HTTP/2 vs HTTP/3",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "TLS handshake",
+                "level": "beginner",
+                "position": 1
+              },
+              {
+                "title": "Keep-alive and connection reuse",
+                "level": "beginner",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "TCP vs UDP",
+            "summary": "Reliable ordered streams versus fast unreliable datagrams.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "WebSockets, SSE and long polling",
+            "summary": "Pushing data to clients in real time.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 3,
+            "subtopics": [
+              {
+                "title": "Choosing a real-time transport",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Scaling persistent connections",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "gRPC and RPC",
+            "summary": "Typed, efficient service-to-service calls with Protocol Buffers.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 4
+          },
+          {
+            "title": "Proxies and reverse proxies",
+            "summary": "Forward proxies, reverse proxies and API gateways in front of services.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 5
+          }
+        ]
+      },
+      {
+        "title": "Scalability and performance",
+        "description": "Growing a system to more users without falling over.",
+        "level": "intermediate",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Vertical vs horizontal scaling",
+            "summary": "Bigger machines versus more machines, and what each costs.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Load balancing",
+            "summary": "Spreading traffic across servers at layer 4 or layer 7.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Round robin, least connections, hashing",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Health checks",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Sticky sessions and why to avoid them",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Content delivery networks (CDN)",
+            "summary": "Serving static and cacheable content from the edge.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "Push vs pull CDNs",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "Cache invalidation at the edge",
+                "level": "beginner",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Stateless services and session storage",
+            "summary": "Moving state out of app servers so any instance can serve any request.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 3
+          },
+          {
+            "title": "Autoscaling",
+            "summary": "Adding and removing capacity automatically from metrics.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 4
+          },
+          {
+            "title": "Latency vs throughput",
+            "summary": "Measuring performance with percentiles, not averages.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 5,
+            "subtopics": [
+              {
+                "title": "p50, p95, p99 latency",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Tail latency and fan-out",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Data storage and databases",
+        "description": "Choosing, modelling and scaling where data lives.",
+        "level": "intermediate",
+        "position": 4,
+        "topics": [
+          {
+            "title": "SQL vs NoSQL",
+            "summary": "Relational databases versus document, key-value, wide-column and graph stores.",
+            "level": "beginner",
+            "estimated_minutes": 45,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Key-value stores",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "Document stores",
+                "level": "beginner",
+                "position": 1
+              },
+              {
+                "title": "Wide-column stores",
+                "level": "beginner",
+                "position": 2
+              },
+              {
+                "title": "Graph databases",
+                "level": "beginner",
+                "position": 3
+              }
+            ]
+          },
+          {
+            "title": "ACID and transactions",
+            "summary": "Atomicity, consistency, isolation and durability, and isolation levels.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Isolation levels and anomalies",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Optimistic vs pessimistic locking",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Indexing",
+            "summary": "How B-tree and other indexes speed reads and slow writes.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "B-tree vs hash vs LSM-tree",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Composite and covering indexes",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Replication",
+            "summary": "Copying data across nodes for availability and read scale.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 3,
+            "subtopics": [
+              {
+                "title": "Leader-follower",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Multi-leader",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Leaderless and quorums",
+                "level": "intermediate",
+                "position": 2
+              },
+              {
+                "title": "Replication lag",
+                "level": "intermediate",
+                "position": 3
+              }
+            ]
+          },
+          {
+            "title": "Sharding and partitioning",
+            "summary": "Splitting data across nodes when one machine is not enough.",
+            "level": "advanced",
+            "estimated_minutes": 60,
+            "position": 4,
+            "subtopics": [
+              {
+                "title": "Range vs hash partitioning",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "Consistent hashing",
+                "level": "advanced",
+                "position": 1
+              },
+              {
+                "title": "Hot partitions and resharding",
+                "level": "advanced",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Denormalization and data modelling",
+            "summary": "Shaping data around access patterns.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 5
+          },
+          {
+            "title": "Object and blob storage",
+            "summary": "Storing files, images and video in services like S3.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 6
+          },
+          {
+            "title": "Search engines",
+            "summary": "Full-text search with inverted indexes (Elasticsearch, OpenSearch).",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 7
+          },
+          {
+            "title": "Time-series and analytics stores",
+            "summary": "OLTP vs OLAP, columnar storage and data warehouses.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 8
+          }
+        ]
+      },
+      {
+        "title": "Caching",
+        "description": "Serving hot data fast and keeping it correct.",
+        "level": "intermediate",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Caching fundamentals",
+            "summary": "Where caches sit: client, CDN, application, database.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Caching strategies",
+            "summary": "Cache-aside, read-through, write-through, write-back and write-around.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 1
+          },
+          {
+            "title": "Eviction policies",
+            "summary": "LRU, LFU, FIFO and TTL-based expiry.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Cache invalidation and consistency",
+            "summary": "Keeping caches in sync with the source of truth.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 3,
+            "subtopics": [
+              {
+                "title": "Stale reads",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "Thundering herd and cache stampede",
+                "level": "advanced",
+                "position": 1
+              },
+              {
+                "title": "Cache penetration and negative caching",
+                "level": "advanced",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Distributed caches",
+            "summary": "Redis and Memcached clusters, partitioning and replication.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Distributed systems concepts",
+        "description": "The theory behind systems that run on many machines.",
+        "level": "advanced",
+        "position": 6,
+        "topics": [
+          {
+            "title": "CAP theorem and PACELC",
+            "summary": "Consistency vs availability under partitions, and latency trade-offs otherwise.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 0
+          },
+          {
+            "title": "Consistency models",
+            "summary": "Strong, eventual, causal and read-your-writes consistency.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 1
+          },
+          {
+            "title": "Consensus",
+            "summary": "Agreeing on values across nodes with Raft and Paxos.",
+            "level": "advanced",
+            "estimated_minutes": 60,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "Leader election",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "Quorums",
+                "level": "advanced",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Distributed transactions",
+            "summary": "Two-phase commit, sagas and the outbox pattern.",
+            "level": "advanced",
+            "estimated_minutes": 60,
+            "position": 3,
+            "subtopics": [
+              {
+                "title": "Two-phase commit",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "Saga pattern",
+                "level": "advanced",
+                "position": 1
+              },
+              {
+                "title": "Transactional outbox",
+                "level": "advanced",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Idempotency and exactly-once",
+            "summary": "Making retries safe with idempotency keys and deduplication.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 4
+          },
+          {
+            "title": "Clocks and ordering",
+            "summary": "Physical clocks, logical clocks and vector clocks.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 5
+          },
+          {
+            "title": "Distributed IDs",
+            "summary": "UUIDs, Snowflake-style IDs and ticket servers.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 6
+          }
+        ]
+      },
+      {
+        "title": "Messaging and asynchronous processing",
+        "description": "Decoupling work with queues, streams and events.",
+        "level": "intermediate",
+        "position": 7,
+        "topics": [
+          {
+            "title": "Message queues",
+            "summary": "Point-to-point queues for background work (RabbitMQ, SQS).",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "At-least-once delivery",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Dead-letter queues",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Backpressure",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Pub/sub and event streaming",
+            "summary": "Topics, partitions and consumer groups (Kafka).",
+            "level": "advanced",
+            "estimated_minutes": 50,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Ordering guarantees",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "Consumer lag",
+                "level": "advanced",
+                "position": 1
+              },
+              {
+                "title": "Retention and replay",
+                "level": "advanced",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Event-driven architecture",
+            "summary": "Services reacting to events instead of calling each other.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "Event sourcing",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "CQRS",
+                "level": "advanced",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Batch vs stream processing",
+            "summary": "Processing data in scheduled batches or continuously.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 3
+          },
+          {
+            "title": "Job scheduling and workers",
+            "summary": "Cron, delayed jobs and worker pools.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "API design",
+        "description": "Designing the contracts clients depend on.",
+        "level": "intermediate",
+        "position": 8,
+        "topics": [
+          {
+            "title": "REST API design",
+            "summary": "Resources, verbs, status codes and conventions.",
+            "level": "beginner",
+            "estimated_minutes": 45,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Versioning",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "Pagination: offset vs cursor",
+                "level": "beginner",
+                "position": 1
+              },
+              {
+                "title": "Filtering and sorting",
+                "level": "beginner",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "GraphQL",
+            "summary": "Client-shaped queries, resolvers and the N+1 problem.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 1
+          },
+          {
+            "title": "Rate limiting",
+            "summary": "Protecting services with token bucket, leaky bucket and sliding windows.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "Token bucket",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Sliding window log and counter",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Distributed rate limiting",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "API gateway and BFF",
+            "summary": "One entry point for auth, routing and aggregation; backend-for-frontend.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 3
+          },
+          {
+            "title": "Webhooks",
+            "summary": "Pushing events to third parties reliably with retries and signatures.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Reliability and availability",
+        "description": "Keeping the system up and recovering when it is not.",
+        "level": "advanced",
+        "position": 9,
+        "topics": [
+          {
+            "title": "Availability and SLAs",
+            "summary": "Nines of availability, SLIs, SLOs and error budgets.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 0
+          },
+          {
+            "title": "Redundancy and failover",
+            "summary": "Active-passive, active-active and multi-region setups.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 1
+          },
+          {
+            "title": "Fault tolerance patterns",
+            "summary": "Timeouts, retries with backoff, circuit breakers and bulkheads.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "Retries with exponential backoff and jitter",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "Circuit breaker",
+                "level": "advanced",
+                "position": 1
+              },
+              {
+                "title": "Bulkhead isolation",
+                "level": "advanced",
+                "position": 2
+              },
+              {
+                "title": "Graceful degradation",
+                "level": "advanced",
+                "position": 3
+              }
+            ]
+          },
+          {
+            "title": "Disaster recovery",
+            "summary": "Backups, RPO and RTO, and restore drills.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 3
+          },
+          {
+            "title": "Data durability",
+            "summary": "Write-ahead logs, replication factor and checksums.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Security",
+        "description": "Protecting users, data and services.",
+        "level": "intermediate",
+        "position": 10,
+        "topics": [
+          {
+            "title": "Authentication",
+            "summary": "Sessions, tokens, JWT, OAuth 2.0 and OpenID Connect.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Session cookies vs tokens",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "OAuth 2.0 flows",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Single sign-on",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Authorization",
+            "summary": "RBAC, ABAC and enforcing access on the server.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Encryption",
+            "summary": "In transit with TLS, at rest, and key management.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Common attacks and defenses",
+            "summary": "Injection, XSS, CSRF, SSRF and DDoS mitigation.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 3
+          },
+          {
+            "title": "Secrets management",
+            "summary": "Keeping keys and credentials out of code.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Observability and operations",
+        "description": "Seeing what a running system does and shipping it safely.",
+        "level": "intermediate",
+        "position": 11,
+        "topics": [
+          {
+            "title": "Logging",
+            "summary": "Structured logs, levels and centralized log search.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Metrics and monitoring",
+            "summary": "Counters, gauges, histograms, dashboards and alerting.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "RED and USE methods",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Alerting on symptoms",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Distributed tracing",
+            "summary": "Following one request across services with trace IDs.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Deployment strategies",
+            "summary": "Blue-green, canary, rolling deploys and feature flags.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 3
+          },
+          {
+            "title": "Containers and orchestration",
+            "summary": "Docker images and Kubernetes scheduling basics.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Low-level design and patterns",
+        "description": "Object-oriented design inside a service.",
+        "level": "intermediate",
+        "position": 12,
+        "topics": [
+          {
+            "title": "OOP principles",
+            "summary": "Encapsulation, abstraction, inheritance and polymorphism.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "SOLID principles",
+            "summary": "Five guidelines for maintainable object-oriented code.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 1
+          },
+          {
+            "title": "Creational patterns",
+            "summary": "Singleton, factory, abstract factory and builder.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "Singleton",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Factory method",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Builder",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Structural patterns",
+            "summary": "Adapter, decorator, facade and proxy.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 3
+          },
+          {
+            "title": "Behavioral patterns",
+            "summary": "Strategy, observer, command and state.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 4
+          },
+          {
+            "title": "Modelling with UML",
+            "summary": "Class and sequence diagrams for design discussions.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 5
+          }
+        ]
+      },
+      {
+        "title": "Case studies",
+        "description": "Classic system design problems, end to end.",
+        "level": "advanced",
+        "position": 13,
+        "topics": [
+          {
+            "title": "Design a URL shortener",
+            "summary": "ID generation, redirects, caching and analytics.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 0
+          },
+          {
+            "title": "Design a rate limiter",
+            "summary": "Algorithms, distributed counters and where to enforce limits.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 1
+          },
+          {
+            "title": "Design a key-value store",
+            "summary": "Partitioning, replication, quorums and conflict resolution.",
+            "level": "advanced",
+            "estimated_minutes": 75,
+            "position": 2
+          },
+          {
+            "title": "Design a chat application",
+            "summary": "Real-time delivery, presence, message storage and ordering.",
+            "level": "advanced",
+            "estimated_minutes": 75,
+            "position": 3
+          },
+          {
+            "title": "Design a news feed",
+            "summary": "Fan-out on write vs read, ranking and caching.",
+            "level": "advanced",
+            "estimated_minutes": 75,
+            "position": 4
+          },
+          {
+            "title": "Design a notification system",
+            "summary": "Multiple channels, retries, preferences and rate limits.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 5
+          },
+          {
+            "title": "Design a video streaming service",
+            "summary": "Upload, transcoding, adaptive bitrate and CDN delivery.",
+            "level": "advanced",
+            "estimated_minutes": 75,
+            "position": 6
+          },
+          {
+            "title": "Design a ride-sharing service",
+            "summary": "Location updates, geospatial indexing and matching.",
+            "level": "advanced",
+            "estimated_minutes": 75,
+            "position": 7
+          },
+          {
+            "title": "Design a web crawler",
+            "summary": "URL frontier, politeness, deduplication and distribution.",
+            "level": "advanced",
+            "estimated_minutes": 60,
+            "position": 8
+          },
+          {
+            "title": "Design search autocomplete",
+            "summary": "Tries, top-k suggestions and data pipelines.",
+            "level": "advanced",
+            "estimated_minutes": 60,
+            "position": 9
+          },
+          {
+            "title": "Design a payment system",
+            "summary": "Idempotency, ledgers, reconciliation and external providers.",
+            "level": "advanced",
+            "estimated_minutes": 75,
+            "position": 10
+          },
+          {
+            "title": "Design a file storage service",
+            "summary": "Chunking, sync, deduplication and metadata (Dropbox-style).",
+            "level": "advanced",
+            "estimated_minutes": 75,
+            "position": 11
+          }
+        ]
+      },
+      {
+        "title": "System design interviews",
+        "description": "How to run a system design interview from start to finish.",
+        "level": "intermediate",
+        "position": 14,
+        "topics": [
+          {
+            "title": "Interview framework",
+            "summary": "Requirements, estimates, API, data model, high-level design, deep dives, wrap-up.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Clarifying requirements",
+            "summary": "Turning a vague prompt into functional and non-functional requirements.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 1
+          },
+          {
+            "title": "Communicating trade-offs",
+            "summary": "Explaining choices and alternatives clearly under time pressure.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "Common mistakes",
+            "summary": "Jumping to solutions, ignoring scale and skipping bottlenecks.",
+            "level": "beginner",
+            "estimated_minutes": 15,
+            "position": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "PHP interview preparation",
+    "description": "Core PHP for interviews: language behaviour, OOP, modern PHP 8 features, security and the questions interviewers ask most.",
+    "level": "intermediate",
+    "position": 1,
+    "modules": [
+      {
+        "title": "PHP fundamentals",
+        "description": "The basics interviewers check first.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "How PHP executes a request",
+            "summary": "PHP-FPM, the request lifecycle, opcodes and OPcache.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Shared-nothing architecture",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "OPcache and JIT",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Types and type juggling",
+            "summary": "Scalar types, loose vs strict comparison and type coercion traps.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "== vs ===",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "strict_types",
+                "level": "beginner",
+                "position": 1
+              },
+              {
+                "title": "Truthy and falsy values",
+                "level": "beginner",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Variables, scope and references",
+            "summary": "Global, static and local scope; passing by value vs by reference.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Strings and arrays",
+            "summary": "Common functions, array internals (ordered hash maps) and performance.",
+            "level": "beginner",
+            "estimated_minutes": 40,
+            "position": 3,
+            "subtopics": [
+              {
+                "title": "Indexed vs associative arrays",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "array_map, array_filter, array_reduce",
+                "level": "beginner",
+                "position": 1
+              },
+              {
+                "title": "Sorting functions",
+                "level": "beginner",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Errors and exceptions",
+            "summary": "Error vs Exception, Throwable, try/catch/finally and custom exceptions.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Object-oriented PHP",
+        "description": "OOP questions asked in almost every PHP interview.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Classes, objects and visibility",
+            "summary": "public, protected, private, constructors and property promotion.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Abstract classes vs interfaces",
+            "summary": "When to use each, and multiple interface implementation.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Traits",
+            "summary": "Horizontal code reuse, conflict resolution and when traits hurt.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Static, self, parent and late static binding",
+            "summary": "static:: vs self:: and why it matters.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 3
+          },
+          {
+            "title": "Magic methods",
+            "summary": "__get, __set, __call, __toString, __invoke and __clone.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 4
+          },
+          {
+            "title": "Object copying and comparison",
+            "summary": "Shallow vs deep clone; == vs === on objects.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 5
+          },
+          {
+            "title": "SOLID in PHP",
+            "summary": "Each principle with a PHP example interviewers like to hear.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 6
+          }
+        ]
+      },
+      {
+        "title": "Modern PHP 8 features",
+        "description": "Features that show you keep up to date.",
+        "level": "intermediate",
+        "position": 2,
+        "topics": [
+          {
+            "title": "Named arguments and nullsafe operator",
+            "summary": "Cleaner calls and null-safe chains.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 0
+          },
+          {
+            "title": "Match expression",
+            "summary": "match vs switch: strict comparison and returning values.",
+            "level": "beginner",
+            "estimated_minutes": 15,
+            "position": 1
+          },
+          {
+            "title": "Enums",
+            "summary": "Pure and backed enums, methods and interfaces on enums.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Readonly properties and classes",
+            "summary": "Immutability in PHP 8.1+ and 8.2+.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          },
+          {
+            "title": "Attributes",
+            "summary": "Native metadata replacing docblock annotations.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 4
+          },
+          {
+            "title": "Union, intersection and never types",
+            "summary": "Richer type declarations.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 5
+          },
+          {
+            "title": "First-class callables and closures",
+            "summary": "Closures, arrow functions and use-binding.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 6
+          },
+          {
+            "title": "Generators and iterators",
+            "summary": "yield, memory-efficient iteration and lazy collections.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 7
+          }
+        ]
+      },
+      {
+        "title": "Memory, performance and internals",
+        "description": "Deeper questions for senior roles.",
+        "level": "advanced",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Garbage collection and reference counting",
+            "summary": "zvals, refcounts and cycle collection.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Profiling and optimisation",
+            "summary": "Xdebug, Blackfire and common bottlenecks.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Autoloading and Composer",
+            "summary": "PSR-4, the autoloader and optimised class maps.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "PSR standards",
+            "summary": "PSR-1/12 style, PSR-4, PSR-7, PSR-11, PSR-15.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Security in PHP",
+        "description": "Security questions that come up in every backend interview.",
+        "level": "intermediate",
+        "position": 4,
+        "topics": [
+          {
+            "title": "SQL injection and prepared statements",
+            "summary": "PDO prepared statements and bound parameters.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "XSS and output escaping",
+            "summary": "htmlspecialchars, context-aware escaping and CSP.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "CSRF",
+            "summary": "Tokens, SameSite cookies and how frameworks handle it.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "Password hashing",
+            "summary": "password_hash, bcrypt vs argon2 and never MD5/SHA1.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 3
+          },
+          {
+            "title": "Sessions and cookies security",
+            "summary": "Session fixation, HttpOnly, Secure and regeneration.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 4
+          },
+          {
+            "title": "File upload security",
+            "summary": "Validating type, size, storage location and names.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 5
+          }
+        ]
+      },
+      {
+        "title": "PHP interview practice",
+        "description": "Frequently asked questions and coding exercises.",
+        "level": "intermediate",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Top 30 PHP interview questions",
+            "summary": "The most frequently asked conceptual questions with model answers.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 0
+          },
+          {
+            "title": "Tricky output questions",
+            "summary": "Predict-the-output puzzles on type juggling, references and scope.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 1
+          },
+          {
+            "title": "Coding exercises in PHP",
+            "summary": "String, array and OOP exercises commonly given in rounds.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "Reverse words, palindromes, anagrams",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Array grouping and deduplication",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Design a small class hierarchy",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Explaining your projects",
+            "summary": "Talking through architecture, trade-offs and what you would change.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Laravel interview preparation",
+    "description": "Laravel internals and best practices interviewers probe: lifecycle, container, Eloquent, queues, testing and performance.",
+    "level": "intermediate",
+    "position": 2,
+    "modules": [
+      {
+        "title": "Architecture and request lifecycle",
+        "description": "How a request flows through Laravel.",
+        "level": "intermediate",
+        "position": 0,
+        "topics": [
+          {
+            "title": "Request lifecycle",
+            "summary": "public/index.php → kernel → middleware → router → controller → response.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Service container",
+            "summary": "Binding, resolving, singletons and automatic injection.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "bind vs singleton vs scoped",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Contextual binding",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Auto-resolution with reflection",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Service providers",
+            "summary": "register vs boot and deferred providers.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Facades",
+            "summary": "How facades proxy to the container, real-time facades and testability.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          },
+          {
+            "title": "Configuration and environment",
+            "summary": ".env, config caching and why env() belongs only in config.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Routing, middleware and controllers",
+        "description": "Handling HTTP the Laravel way.",
+        "level": "beginner",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Routing",
+            "summary": "Route groups, resource routes, model binding and route caching.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Middleware",
+            "summary": "Global, group and route middleware; terminable middleware.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Form requests and validation",
+            "summary": "Validation rules, custom rules and after hooks.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "API resources",
+            "summary": "Transforming models into JSON responses.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          },
+          {
+            "title": "Error handling",
+            "summary": "Exception handling, reporting and custom renderables.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Eloquent ORM",
+        "description": "The most asked Laravel interview area.",
+        "level": "intermediate",
+        "position": 2,
+        "topics": [
+          {
+            "title": "Relationships",
+            "summary": "hasOne, hasMany, belongsToMany, hasManyThrough and polymorphic relations.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Polymorphic relations",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Pivot tables and pivot data",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "N+1 problem and eager loading",
+            "summary": "with, load, withCount and preventing lazy loading.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Scopes, accessors and mutators",
+            "summary": "Local and global scopes; attribute casting.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Query builder vs Eloquent",
+            "summary": "When to drop to the query builder or raw SQL.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          },
+          {
+            "title": "Soft deletes and model events",
+            "summary": "SoftDeletes, observers and lifecycle events.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 4
+          },
+          {
+            "title": "Mass assignment",
+            "summary": "fillable vs guarded and why it matters.",
+            "level": "beginner",
+            "estimated_minutes": 15,
+            "position": 5
+          },
+          {
+            "title": "Chunking and lazy collections",
+            "summary": "Processing large tables without running out of memory.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 6
+          }
+        ]
+      },
+      {
+        "title": "Database and migrations",
+        "description": "Schema management and data integrity.",
+        "level": "intermediate",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Migrations and seeders",
+            "summary": "Schema versioning, rollbacks and factories.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Transactions",
+            "summary": "DB::transaction, deadlocks and retries.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Indexes and query performance",
+            "summary": "Spotting slow queries with the query log and EXPLAIN.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Authentication and authorization",
+        "description": "Securing Laravel apps.",
+        "level": "intermediate",
+        "position": 4,
+        "topics": [
+          {
+            "title": "Guards and providers",
+            "summary": "Session vs token guards and custom providers.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Sanctum vs Passport",
+            "summary": "SPA cookies, API tokens and OAuth2.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Gates and policies",
+            "summary": "Authorizing actions and resources.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Security features",
+            "summary": "CSRF, encryption, hashing, rate limiting and signed URLs.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Queues, events and scheduling",
+        "description": "Background work and decoupling.",
+        "level": "advanced",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Queues and jobs",
+            "summary": "Drivers, retries, backoff, failed jobs and job batching.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Job middleware and rate limiting",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "Unique jobs",
+                "level": "advanced",
+                "position": 1
+              },
+              {
+                "title": "Horizon",
+                "level": "advanced",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Events and listeners",
+            "summary": "Synchronous vs queued listeners and broadcasting.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Task scheduling",
+            "summary": "The scheduler, overlapping prevention and one-server runs.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "Notifications and mail",
+            "summary": "Multi-channel notifications and queued mail.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Testing in Laravel",
+        "description": "Testing questions for mid and senior roles.",
+        "level": "intermediate",
+        "position": 6,
+        "topics": [
+          {
+            "title": "Feature vs unit tests",
+            "summary": "HTTP tests, database refresh strategies and Pest.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Fakes and mocking",
+            "summary": "Queue, Mail, Event, Http fakes and mocking services.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Factories",
+            "summary": "States, sequences and relationships in factories.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Performance and deployment",
+        "description": "Running Laravel well in production.",
+        "level": "advanced",
+        "position": 7,
+        "topics": [
+          {
+            "title": "Caching",
+            "summary": "Config, route and view caching; cache drivers and tags.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Octane",
+            "summary": "Long-lived workers, Swoole/RoadRunner/FrankenPHP and memory leaks.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Deployment checklist",
+            "summary": "Zero-downtime deploys, migrations and queue restarts.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Laravel interview practice",
+        "description": "Questions and exercises seen in Laravel rounds.",
+        "level": "intermediate",
+        "position": 8,
+        "topics": [
+          {
+            "title": "Top 30 Laravel interview questions",
+            "summary": "Frequently asked questions with model answers.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 0
+          },
+          {
+            "title": "Build a small REST API",
+            "summary": "CRUD with validation, resources, policies and tests.",
+            "level": "intermediate",
+            "estimated_minutes": 90,
+            "position": 1
+          },
+          {
+            "title": "Debugging scenarios",
+            "summary": "Slow pages, N+1 queries, stuck queues and memory issues.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "MySQL interview preparation",
+    "description": "SQL and MySQL for interviews: queries, indexing, transactions, locking, optimization and replication.",
+    "level": "intermediate",
+    "position": 3,
+    "modules": [
+      {
+        "title": "SQL fundamentals",
+        "description": "The query skills every interview tests.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "SELECT, filtering and sorting",
+            "summary": "WHERE, ORDER BY, LIMIT and NULL handling.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Joins",
+            "summary": "INNER, LEFT, RIGHT, CROSS and self joins.",
+            "level": "beginner",
+            "estimated_minutes": 40,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Self joins",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "Anti-joins with LEFT JOIN ... IS NULL",
+                "level": "beginner",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Aggregation and GROUP BY",
+            "summary": "COUNT, SUM, AVG, HAVING vs WHERE.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Subqueries and CTEs",
+            "summary": "Correlated subqueries, EXISTS vs IN and WITH clauses.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 3,
+            "subtopics": [
+              {
+                "title": "Recursive CTEs",
+                "level": "intermediate",
+                "position": 0
+              }
+            ]
+          },
+          {
+            "title": "Window functions",
+            "summary": "ROW_NUMBER, RANK, DENSE_RANK, LAG/LEAD and running totals.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 4
+          },
+          {
+            "title": "UNION, INTERSECT and EXCEPT",
+            "summary": "Combining result sets.",
+            "level": "beginner",
+            "estimated_minutes": 15,
+            "position": 5
+          }
+        ]
+      },
+      {
+        "title": "Schema design",
+        "description": "Designing tables interviewers ask you to sketch.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Normalization",
+            "summary": "1NF, 2NF, 3NF and BCNF with examples.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 0
+          },
+          {
+            "title": "Denormalization",
+            "summary": "When to break normal forms for read performance.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 1
+          },
+          {
+            "title": "Keys and constraints",
+            "summary": "Primary, foreign, unique keys and ON DELETE behaviour.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Data types",
+            "summary": "Choosing INT vs BIGINT, VARCHAR vs TEXT, DECIMAL for money, DATETIME vs TIMESTAMP.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Indexing",
+        "description": "The most important performance topic.",
+        "level": "intermediate",
+        "position": 2,
+        "topics": [
+          {
+            "title": "How B-tree indexes work",
+            "summary": "Clustered vs secondary indexes in InnoDB.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 0
+          },
+          {
+            "title": "Composite indexes and the leftmost prefix rule",
+            "summary": "Column order and which queries can use the index.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Covering indexes",
+            "summary": "Answering queries from the index alone.",
+            "level": "advanced",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "When indexes are not used",
+            "summary": "Functions on columns, leading wildcards, type mismatches and low selectivity.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          },
+          {
+            "title": "Full-text indexes",
+            "summary": "MATCH ... AGAINST, natural language vs boolean mode.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Query optimization",
+        "description": "Reading plans and fixing slow queries.",
+        "level": "advanced",
+        "position": 3,
+        "topics": [
+          {
+            "title": "EXPLAIN and EXPLAIN ANALYZE",
+            "summary": "Reading type, key, rows and Extra columns.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 0
+          },
+          {
+            "title": "Slow query log",
+            "summary": "Finding and prioritising slow queries.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 1
+          },
+          {
+            "title": "Optimizing joins and pagination",
+            "summary": "Join order, keyset pagination vs OFFSET.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Avoiding N+1 and SELECT *",
+            "summary": "Common application-side mistakes.",
+            "level": "beginner",
+            "estimated_minutes": 15,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Transactions and concurrency",
+        "description": "ACID, isolation levels and locking.",
+        "level": "advanced",
+        "position": 4,
+        "topics": [
+          {
+            "title": "ACID properties",
+            "summary": "Atomicity, consistency, isolation and durability in InnoDB.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Isolation levels",
+            "summary": "READ UNCOMMITTED to SERIALIZABLE and the anomalies each allows.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Dirty, non-repeatable and phantom reads",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "MVCC in InnoDB",
+                "level": "advanced",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Locking",
+            "summary": "Row locks, gap locks, next-key locks and SELECT ... FOR UPDATE.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 2
+          },
+          {
+            "title": "Deadlocks",
+            "summary": "How they happen, how InnoDB detects them and how to avoid them.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Storage engine and scaling",
+        "description": "Internals and scaling for senior roles.",
+        "level": "advanced",
+        "position": 5,
+        "topics": [
+          {
+            "title": "InnoDB vs MyISAM",
+            "summary": "Transactions, locking and crash recovery differences.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 0
+          },
+          {
+            "title": "Buffer pool and redo/undo logs",
+            "summary": "How InnoDB caches and recovers data.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Replication",
+            "summary": "Binary logs, primary-replica setups and replication lag.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Partitioning and sharding",
+            "summary": "Table partitioning vs sharding across servers.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 3
+          },
+          {
+            "title": "Backups and recovery",
+            "summary": "mysqldump, point-in-time recovery with binlogs.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "SQL interview practice",
+        "description": "Classic SQL interview problems.",
+        "level": "intermediate",
+        "position": 6,
+        "topics": [
+          {
+            "title": "Nth highest salary",
+            "summary": "Solve with LIMIT/OFFSET, subqueries and window functions.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Duplicates and deletes",
+            "summary": "Find and delete duplicate rows safely.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Top N per group",
+            "summary": "Window functions and correlated subqueries.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Consecutive records and gaps",
+            "summary": "Streaks, gaps and islands problems.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 3
+          },
+          {
+            "title": "Running totals and moving averages",
+            "summary": "Window frames in practice.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 4
+          },
+          {
+            "title": "Top 30 MySQL interview questions",
+            "summary": "Frequently asked conceptual questions with model answers.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "JavaScript interview preparation",
+    "description": "Core JavaScript for interviews: scope, closures, the event loop, async, prototypes and the output puzzles interviewers love.",
+    "level": "intermediate",
+    "position": 4,
+    "modules": [
+      {
+        "title": "Language fundamentals",
+        "description": "The basics that trip candidates up.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "Types and coercion",
+            "summary": "Primitive vs reference types, typeof quirks and == vs ===.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "var, let and const",
+            "summary": "Scope, hoisting and the temporal dead zone.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Functions",
+            "summary": "Declarations vs expressions, arrow functions and default parameters.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Arrays and objects",
+            "summary": "map, filter, reduce, destructuring, spread and rest.",
+            "level": "beginner",
+            "estimated_minutes": 35,
+            "position": 3
+          },
+          {
+            "title": "Equality and immutability",
+            "summary": "Object identity, shallow vs deep copy and structuredClone.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Scope, closures and this",
+        "description": "The most asked JavaScript concepts.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Scope and the scope chain",
+            "summary": "Lexical scope and block scope.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Closures",
+            "summary": "What closures capture, practical uses and the loop-with-var trap.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Data privacy with closures",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Memoization",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Closures in loops",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "this keyword",
+            "summary": "Default, implicit, explicit and new binding; arrow functions.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 2
+          },
+          {
+            "title": "call, apply and bind",
+            "summary": "Explicit binding and writing your own bind.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Asynchronous JavaScript",
+        "description": "Event loop and async questions.",
+        "level": "advanced",
+        "position": 2,
+        "topics": [
+          {
+            "title": "Event loop",
+            "summary": "Call stack, task queue, microtask queue and rendering.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Microtasks vs macrotasks",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "Predicting log order",
+                "level": "advanced",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Callbacks and promises",
+            "summary": "Promise states, chaining and error handling.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 1
+          },
+          {
+            "title": "async/await",
+            "summary": "Sequential vs parallel awaits and try/catch.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Promise combinators",
+            "summary": "Promise.all, allSettled, race and any.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          },
+          {
+            "title": "Debounce and throttle",
+            "summary": "Implementing both from scratch.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Objects, prototypes and classes",
+        "description": "How JavaScript objects really work.",
+        "level": "intermediate",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Prototypal inheritance",
+            "summary": "The prototype chain and Object.create.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 0
+          },
+          {
+            "title": "ES6 classes",
+            "summary": "Classes as syntax over prototypes, private fields and static members.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Getters, setters and property descriptors",
+            "summary": "defineProperty, freeze and seal.",
+            "level": "advanced",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "Modules",
+            "summary": "ES modules vs CommonJS, named vs default exports.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Browser and DOM",
+        "description": "Front-end questions beyond the language.",
+        "level": "intermediate",
+        "position": 4,
+        "topics": [
+          {
+            "title": "DOM manipulation and events",
+            "summary": "Selecting, creating and updating elements.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Event bubbling, capturing and delegation",
+            "summary": "Event phases and delegation patterns.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Storage",
+            "summary": "localStorage, sessionStorage, cookies and IndexedDB.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "Fetch and CORS",
+            "summary": "Making requests and why CORS errors happen.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          },
+          {
+            "title": "Web performance",
+            "summary": "Critical rendering path, lazy loading and Core Web Vitals.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 4
+          },
+          {
+            "title": "Security in the browser",
+            "summary": "XSS, CSRF and Content Security Policy.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 5
+          }
+        ]
+      },
+      {
+        "title": "Implement it yourself",
+        "description": "Polyfill and implementation questions.",
+        "level": "advanced",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Polyfills",
+            "summary": "Write map, filter, reduce, bind and Promise.all.",
+            "level": "advanced",
+            "estimated_minutes": 60,
+            "position": 0
+          },
+          {
+            "title": "Deep clone and deep equal",
+            "summary": "Handling nested objects, arrays and cycles.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Event emitter",
+            "summary": "on, off, once and emit.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Currying and function composition",
+            "summary": "curry, compose and pipe.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "JavaScript interview practice",
+        "description": "Questions and puzzles seen in rounds.",
+        "level": "intermediate",
+        "position": 6,
+        "topics": [
+          {
+            "title": "Top 40 JavaScript interview questions",
+            "summary": "Frequently asked questions with model answers.",
+            "level": "intermediate",
+            "estimated_minutes": 75,
+            "position": 0
+          },
+          {
+            "title": "Output prediction puzzles",
+            "summary": "Hoisting, closures, this and event loop puzzles.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 1
+          },
+          {
+            "title": "TypeScript basics for interviews",
+            "summary": "Types vs interfaces, generics and utility types.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "React interview preparation",
+    "description": "React for interviews: rendering, hooks, state management, performance and testing.",
+    "level": "intermediate",
+    "position": 5,
+    "modules": [
+      {
+        "title": "React fundamentals",
+        "description": "Core ideas behind React.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "Components and JSX",
+            "summary": "Function components, props and composition.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Virtual DOM and reconciliation",
+            "summary": "Diffing, keys and why keys matter.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "State and props",
+            "summary": "One-way data flow and lifting state up.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Controlled vs uncontrolled components",
+            "summary": "Forms in React.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 3
+          },
+          {
+            "title": "Rendering lists and conditional rendering",
+            "summary": "Patterns and pitfalls.",
+            "level": "beginner",
+            "estimated_minutes": 15,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Hooks",
+        "description": "The most asked React area.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "useState and useReducer",
+            "summary": "Updating state, functional updates and batching.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "useEffect",
+            "summary": "Dependencies, cleanup, effects running twice in Strict Mode.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Stale closures in effects",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "When you do not need an effect",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "useRef",
+            "summary": "Mutable values and DOM refs.",
+            "level": "beginner",
+            "estimated_minutes": 15,
+            "position": 2
+          },
+          {
+            "title": "useMemo and useCallback",
+            "summary": "Memoization and when it actually helps.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          },
+          {
+            "title": "useContext",
+            "summary": "Avoiding prop drilling and context re-render costs.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 4
+          },
+          {
+            "title": "Custom hooks",
+            "summary": "Extracting reusable logic.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 5
+          }
+        ]
+      },
+      {
+        "title": "Rendering and performance",
+        "description": "Senior-level React questions.",
+        "level": "advanced",
+        "position": 2,
+        "topics": [
+          {
+            "title": "When components re-render",
+            "summary": "State, props, context and parent renders.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "React.memo and memoization",
+            "summary": "Preventing unnecessary renders.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 1
+          },
+          {
+            "title": "Code splitting and lazy loading",
+            "summary": "React.lazy, Suspense and route-level splitting.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "Concurrent rendering",
+            "summary": "Transitions, useDeferredValue and Suspense for data.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 3
+          },
+          {
+            "title": "Server components and SSR",
+            "summary": "SSR, hydration and React Server Components.",
+            "level": "advanced",
+            "estimated_minutes": 35,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "State management and data fetching",
+        "description": "Managing app and server state.",
+        "level": "intermediate",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Local vs global state",
+            "summary": "Choosing where state lives.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 0
+          },
+          {
+            "title": "Redux, Zustand and context",
+            "summary": "Trade-offs between state libraries.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Server state with TanStack Query",
+            "summary": "Caching, refetching and invalidation.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Testing and patterns",
+        "description": "Quality and design patterns.",
+        "level": "intermediate",
+        "position": 4,
+        "topics": [
+          {
+            "title": "Testing with React Testing Library",
+            "summary": "Testing behaviour, not implementation.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Component patterns",
+            "summary": "Compound components, render props and HOCs.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Error boundaries",
+            "summary": "Catching render errors.",
+            "level": "intermediate",
+            "estimated_minutes": 15,
+            "position": 2
+          },
+          {
+            "title": "Accessibility",
+            "summary": "Semantic HTML, ARIA and keyboard support.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "React interview practice",
+        "description": "Machine-coding and conceptual rounds.",
+        "level": "intermediate",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Top 30 React interview questions",
+            "summary": "Frequently asked questions with model answers.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 0
+          },
+          {
+            "title": "Machine coding rounds",
+            "summary": "Build common widgets under time pressure.",
+            "level": "advanced",
+            "estimated_minutes": 120,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Todo list with filters",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "Autocomplete search with debounce",
+                "level": "advanced",
+                "position": 1
+              },
+              {
+                "title": "Infinite scroll",
+                "level": "advanced",
+                "position": 2
+              },
+              {
+                "title": "Modal and tabs components",
+                "level": "advanced",
+                "position": 3
+              },
+              {
+                "title": "Pagination",
+                "level": "advanced",
+                "position": 4
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "DSA interview preparation",
+    "description": "Data structures and algorithms for coding rounds, organised by the patterns that solve most interview problems.",
+    "level": "intermediate",
+    "position": 6,
+    "modules": [
+      {
+        "title": "Complexity analysis",
+        "description": "Big-O is asked in every coding round.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "Time complexity and Big-O",
+            "summary": "Common complexities and how to derive them.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Space complexity",
+            "summary": "Auxiliary space and recursion stack.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 1
+          },
+          {
+            "title": "Amortized analysis",
+            "summary": "Dynamic arrays and why push is O(1) amortized.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Arrays and strings",
+        "description": "The most common interview category.",
+        "level": "beginner",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Two pointers",
+            "summary": "Pair sums, removing duplicates and palindromes.",
+            "level": "beginner",
+            "estimated_minutes": 40,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Two Sum II",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "Container with most water",
+                "level": "beginner",
+                "position": 1
+              },
+              {
+                "title": "3Sum",
+                "level": "beginner",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Sliding window",
+            "summary": "Fixed and variable windows over arrays and strings.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Longest substring without repeating characters",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Minimum window substring",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Maximum sum subarray of size k",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Prefix sums",
+            "summary": "Range sums and subarray sum equals k.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Kadane's algorithm",
+            "summary": "Maximum subarray sum.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          },
+          {
+            "title": "String manipulation",
+            "summary": "Anagrams, palindromes and string building.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 4
+          },
+          {
+            "title": "Matrix problems",
+            "summary": "Spiral order, rotate image and search in a matrix.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 5
+          }
+        ]
+      },
+      {
+        "title": "Hashing",
+        "description": "Hash maps and sets for O(1) lookups.",
+        "level": "beginner",
+        "position": 2,
+        "topics": [
+          {
+            "title": "Hash map patterns",
+            "summary": "Counting, grouping and complement lookups.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Two Sum",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "Group anagrams",
+                "level": "beginner",
+                "position": 1
+              },
+              {
+                "title": "Top K frequent elements",
+                "level": "beginner",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Hash sets",
+            "summary": "Duplicates, longest consecutive sequence.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 1
+          }
+        ]
+      },
+      {
+        "title": "Linked lists",
+        "description": "Pointer manipulation questions.",
+        "level": "intermediate",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Reversal",
+            "summary": "Reverse a list, reverse in groups of k.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Fast and slow pointers",
+            "summary": "Cycle detection, middle node and Floyd's algorithm.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Merging and reordering",
+            "summary": "Merge two sorted lists, reorder list.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "LRU cache",
+            "summary": "Hash map plus doubly linked list.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Stacks and queues",
+        "description": "LIFO and FIFO patterns.",
+        "level": "intermediate",
+        "position": 4,
+        "topics": [
+          {
+            "title": "Stack problems",
+            "summary": "Valid parentheses, min stack and evaluate expressions.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Monotonic stack",
+            "summary": "Next greater element, daily temperatures, largest rectangle.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 1
+          },
+          {
+            "title": "Queues and deques",
+            "summary": "Sliding window maximum with a deque.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Searching and sorting",
+        "description": "Classic algorithms and binary search patterns.",
+        "level": "intermediate",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Binary search",
+            "summary": "Exact search, lower/upper bound and search on the answer.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Search in rotated sorted array",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Find peak element",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Koko eating bananas",
+                "level": "intermediate",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Sorting algorithms",
+            "summary": "Merge sort, quick sort, heap sort and their trade-offs.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 1
+          },
+          {
+            "title": "Counting and bucket sort",
+            "summary": "Linear-time sorting for bounded keys.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Recursion and backtracking",
+        "description": "Exploring all possibilities.",
+        "level": "intermediate",
+        "position": 6,
+        "topics": [
+          {
+            "title": "Recursion basics",
+            "summary": "Base cases, recursion trees and memoization.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Subsets and permutations",
+            "summary": "Generating combinations, subsets and permutations.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 1
+          },
+          {
+            "title": "Constraint problems",
+            "summary": "N-Queens, Sudoku solver and word search.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Trees",
+        "description": "Binary trees and binary search trees.",
+        "level": "intermediate",
+        "position": 7,
+        "topics": [
+          {
+            "title": "Tree traversals",
+            "summary": "Preorder, inorder, postorder and level order.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Binary search trees",
+            "summary": "Insert, delete, validate and kth smallest.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 1
+          },
+          {
+            "title": "Tree problems",
+            "summary": "Height, diameter, lowest common ancestor and path sums.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 2
+          },
+          {
+            "title": "Tries",
+            "summary": "Prefix trees for word search and autocomplete.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Heaps",
+        "description": "Priority queues for top-k and scheduling.",
+        "level": "intermediate",
+        "position": 8,
+        "topics": [
+          {
+            "title": "Heap basics",
+            "summary": "Min-heap, max-heap and heapify.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Top K and K-way merge",
+            "summary": "Kth largest element, merge k sorted lists.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 1
+          },
+          {
+            "title": "Two heaps",
+            "summary": "Median of a data stream.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Graphs",
+        "description": "Graph traversal and shortest paths.",
+        "level": "advanced",
+        "position": 9,
+        "topics": [
+          {
+            "title": "Graph representations",
+            "summary": "Adjacency list vs matrix.",
+            "level": "beginner",
+            "estimated_minutes": 15,
+            "position": 0
+          },
+          {
+            "title": "BFS and DFS",
+            "summary": "Number of islands, clone graph and connected components.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 1
+          },
+          {
+            "title": "Topological sort",
+            "summary": "Course schedule and dependency ordering.",
+            "level": "advanced",
+            "estimated_minutes": 35,
+            "position": 2
+          },
+          {
+            "title": "Shortest paths",
+            "summary": "Dijkstra, Bellman-Ford and BFS on unweighted graphs.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 3
+          },
+          {
+            "title": "Union-Find",
+            "summary": "Disjoint sets for connectivity and cycle detection.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 4
+          },
+          {
+            "title": "Minimum spanning tree",
+            "summary": "Kruskal and Prim.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 5
+          }
+        ]
+      },
+      {
+        "title": "Dynamic programming",
+        "description": "The hardest category for most candidates.",
+        "level": "advanced",
+        "position": 10,
+        "topics": [
+          {
+            "title": "DP fundamentals",
+            "summary": "Memoization vs tabulation, states and transitions.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 0
+          },
+          {
+            "title": "1D DP",
+            "summary": "Climbing stairs, house robber and coin change.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 1
+          },
+          {
+            "title": "2D DP",
+            "summary": "Unique paths, longest common subsequence and edit distance.",
+            "level": "advanced",
+            "estimated_minutes": 50,
+            "position": 2
+          },
+          {
+            "title": "Knapsack patterns",
+            "summary": "0/1 knapsack, unbounded knapsack and partition problems.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 3
+          },
+          {
+            "title": "DP on strings and subsequences",
+            "summary": "Longest increasing subsequence, palindromic substrings.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Greedy and bit manipulation",
+        "description": "Smaller but frequent categories.",
+        "level": "intermediate",
+        "position": 11,
+        "topics": [
+          {
+            "title": "Greedy algorithms",
+            "summary": "Interval scheduling, jump game and merge intervals.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 0
+          },
+          {
+            "title": "Bit manipulation",
+            "summary": "XOR tricks, counting bits and power of two.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          }
+        ]
+      },
+      {
+        "title": "Coding interview practice",
+        "description": "How to perform in the round.",
+        "level": "intermediate",
+        "position": 12,
+        "topics": [
+          {
+            "title": "Problem-solving framework",
+            "summary": "Clarify, examples, brute force, optimise, code, test.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 0
+          },
+          {
+            "title": "Blind 75 problem list",
+            "summary": "The classic curated set of must-do problems.",
+            "level": "intermediate",
+            "estimated_minutes": 600,
+            "position": 1
+          },
+          {
+            "title": "Mock interview practice",
+            "summary": "Timed practice and thinking out loud.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "REST APIs & HTTP",
+    "description": "Design, build and secure web APIs: HTTP in depth, REST design, auth, versioning, performance and the API questions interviewers ask.",
+    "level": "intermediate",
+    "position": 7,
+    "modules": [
+      {
+        "title": "HTTP fundamentals",
+        "description": "What every API developer must know about HTTP.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "Request and response anatomy",
+            "summary": "Methods, URLs, headers, bodies and status lines.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "HTTP methods and idempotency",
+            "summary": "GET, POST, PUT, PATCH, DELETE; safe and idempotent methods.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "PUT vs PATCH",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "Why POST is not idempotent",
+                "level": "beginner",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Status codes",
+            "summary": "Choosing 2xx, 3xx, 4xx and 5xx codes correctly.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "400 vs 422",
+                "level": "beginner",
+                "position": 0
+              },
+              {
+                "title": "401 vs 403",
+                "level": "beginner",
+                "position": 1
+              },
+              {
+                "title": "404 vs 410",
+                "level": "beginner",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "HTTP caching",
+            "summary": "Cache-Control, ETag, Last-Modified and conditional requests.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 3
+          },
+          {
+            "title": "HTTP/1.1, HTTP/2 and HTTP/3",
+            "summary": "Multiplexing, header compression and QUIC.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 4
+          },
+          {
+            "title": "CORS",
+            "summary": "Same-origin policy, preflight requests and credentials.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 5
+          }
+        ]
+      },
+      {
+        "title": "REST API design",
+        "description": "Designing APIs other developers enjoy using.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "REST constraints and resources",
+            "summary": "Resources, representations, statelessness and HATEOAS.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "URL and naming conventions",
+            "summary": "Nouns, plural resources, nesting and query parameters.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 1
+          },
+          {
+            "title": "Pagination, filtering and sorting",
+            "summary": "Offset vs cursor pagination and whitelisting filters.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "Offset pagination",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Cursor pagination",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Error response design",
+            "summary": "A consistent error shape, validation errors and problem+json.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          },
+          {
+            "title": "Versioning strategies",
+            "summary": "URL, header and media-type versioning; deprecation.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 4
+          },
+          {
+            "title": "Idempotency keys",
+            "summary": "Safe retries for payments and other side effects.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 5
+          },
+          {
+            "title": "OpenAPI documentation",
+            "summary": "Describing an API as a contract and generating docs and clients.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 6
+          }
+        ]
+      },
+      {
+        "title": "Authentication and authorization",
+        "description": "Securing APIs.",
+        "level": "intermediate",
+        "position": 2,
+        "topics": [
+          {
+            "title": "Sessions vs tokens",
+            "summary": "Cookie sessions, bearer tokens and when to use each.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "JWT",
+            "summary": "Structure, signing, expiry, refresh tokens and common mistakes.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Access and refresh tokens",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Why JWTs are hard to revoke",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "OAuth 2.0 and OpenID Connect",
+            "summary": "Grant types, PKCE and identity tokens.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 2
+          },
+          {
+            "title": "API keys and HMAC signatures",
+            "summary": "Server-to-server auth and webhook signing.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          },
+          {
+            "title": "Authorization models",
+            "summary": "RBAC, ABAC and object-level checks (IDOR).",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Beyond REST",
+        "description": "Other API styles and when they fit.",
+        "level": "intermediate",
+        "position": 3,
+        "topics": [
+          {
+            "title": "GraphQL",
+            "summary": "Schemas, resolvers, N+1 and when GraphQL beats REST.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 0
+          },
+          {
+            "title": "gRPC",
+            "summary": "Protocol buffers, streaming and service-to-service calls.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Webhooks",
+            "summary": "Delivery, retries, signatures and idempotent receivers.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "WebSockets and Server-Sent Events",
+            "summary": "Real-time updates and when to use each.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Performance and reliability",
+        "description": "APIs that stay fast under load.",
+        "level": "advanced",
+        "position": 4,
+        "topics": [
+          {
+            "title": "Rate limiting",
+            "summary": "Token bucket, sliding window and 429 responses.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Timeouts, retries and backoff",
+            "summary": "Exponential backoff with jitter and circuit breakers.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Avoiding N+1 and over-fetching",
+            "summary": "Eager loading, sparse fields and includes.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Bulk and async operations",
+            "summary": "202 Accepted, job status endpoints and batching.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Real-world API problems",
+        "description": "Problems you will meet at work, with how to solve them.",
+        "level": "intermediate",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Design an API for a booking system",
+            "summary": "Resources, availability, double-booking prevention and idempotency.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 0
+          },
+          {
+            "title": "Debugging a slow endpoint",
+            "summary": "Measure, find the query or call, fix and verify.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 1
+          },
+          {
+            "title": "Introducing a breaking change safely",
+            "summary": "Versioning, deprecation headers and migration windows.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Handling duplicate webhook deliveries",
+            "summary": "Deduplication with event ids and idempotent handlers.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "API interview practice",
+        "description": "Frequently asked questions and design rounds.",
+        "level": "intermediate",
+        "position": 6,
+        "topics": [
+          {
+            "title": "Top 30 REST API interview questions",
+            "summary": "Conceptual questions with model answers.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 0
+          },
+          {
+            "title": "API design round",
+            "summary": "Design a URL shortener, payments or social feed API in 45 minutes.",
+            "level": "advanced",
+            "estimated_minutes": 60,
+            "position": 1
+          },
+          {
+            "title": "Build a REST API exercise",
+            "summary": "CRUD with validation, auth, pagination and tests.",
+            "level": "intermediate",
+            "estimated_minutes": 120,
+            "position": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Software architecture & design patterns",
+    "description": "Write maintainable software: design principles, GoF patterns, architecture styles, DDD and the trade-offs interviewers want you to explain.",
+    "level": "intermediate",
+    "position": 8,
+    "modules": [
+      {
+        "title": "Design principles",
+        "description": "The principles behind good code.",
+        "level": "intermediate",
+        "position": 0,
+        "topics": [
+          {
+            "title": "SOLID",
+            "summary": "Each principle with an example and a violation.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Single responsibility",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Open/closed",
+                "level": "intermediate",
+                "position": 1
+              },
+              {
+                "title": "Liskov substitution",
+                "level": "intermediate",
+                "position": 2
+              },
+              {
+                "title": "Interface segregation",
+                "level": "intermediate",
+                "position": 3
+              },
+              {
+                "title": "Dependency inversion",
+                "level": "intermediate",
+                "position": 4
+              }
+            ]
+          },
+          {
+            "title": "DRY, KISS and YAGNI",
+            "summary": "When duplication is fine and abstraction is premature.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 1
+          },
+          {
+            "title": "Coupling and cohesion",
+            "summary": "Measuring and improving module boundaries.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Composition over inheritance",
+            "summary": "Why and how to prefer composition.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          },
+          {
+            "title": "Dependency injection",
+            "summary": "Constructor injection, containers and testability.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Creational patterns",
+        "description": "Ways to create objects.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Factory method and abstract factory",
+            "summary": "Creating families of objects without naming concrete classes.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Builder",
+            "summary": "Building complex objects step by step.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 1
+          },
+          {
+            "title": "Singleton",
+            "summary": "Why it is often an anti-pattern and what to use instead.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Structural patterns",
+        "description": "Ways to compose objects.",
+        "level": "intermediate",
+        "position": 2,
+        "topics": [
+          {
+            "title": "Adapter",
+            "summary": "Wrapping a third-party API behind your own interface.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 0
+          },
+          {
+            "title": "Decorator",
+            "summary": "Adding behaviour without subclassing (caching, logging).",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Facade",
+            "summary": "A simple interface over a complex subsystem.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "Proxy",
+            "summary": "Lazy loading, access control and remote proxies.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Behavioral patterns",
+        "description": "Ways objects collaborate.",
+        "level": "intermediate",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Strategy",
+            "summary": "Swappable algorithms, e.g. payment providers.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Observer and events",
+            "summary": "Publish/subscribe inside an application.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Command",
+            "summary": "Requests as objects, queues and undo.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "Chain of responsibility",
+            "summary": "Middleware pipelines.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          },
+          {
+            "title": "Template method and state",
+            "summary": "Fixed algorithms with variable steps; state machines.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Architecture styles",
+        "description": "How whole systems are organised.",
+        "level": "advanced",
+        "position": 4,
+        "topics": [
+          {
+            "title": "Layered and MVC",
+            "summary": "Controllers, services and data access.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Hexagonal and clean architecture",
+            "summary": "Ports and adapters and the dependency rule.",
+            "level": "advanced",
+            "estimated_minutes": 35,
+            "position": 1
+          },
+          {
+            "title": "Monolith vs microservices",
+            "summary": "Modular monoliths, when to split and the costs of distribution.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 2
+          },
+          {
+            "title": "Event-driven architecture",
+            "summary": "Events, message brokers, eventual consistency and sagas.",
+            "level": "advanced",
+            "estimated_minutes": 40,
+            "position": 3
+          },
+          {
+            "title": "CQRS and event sourcing",
+            "summary": "Separating reads and writes; events as the source of truth.",
+            "level": "advanced",
+            "estimated_minutes": 35,
+            "position": 4
+          },
+          {
+            "title": "Serverless",
+            "summary": "Functions as a service, cold starts and when it fits.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 5
+          }
+        ]
+      },
+      {
+        "title": "Domain-driven design",
+        "description": "Modelling complex business domains.",
+        "level": "advanced",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Ubiquitous language and bounded contexts",
+            "summary": "Shared vocabulary and context boundaries.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Entities, value objects and aggregates",
+            "summary": "Identity, immutability and consistency boundaries.",
+            "level": "advanced",
+            "estimated_minutes": 35,
+            "position": 1
+          },
+          {
+            "title": "Domain events and repositories",
+            "summary": "Recording what happened and persisting aggregates.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Real-world architecture problems",
+        "description": "Decisions you will face at work.",
+        "level": "advanced",
+        "position": 6,
+        "topics": [
+          {
+            "title": "Refactoring a fat controller",
+            "summary": "Extracting services, form requests and actions step by step.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 0
+          },
+          {
+            "title": "Splitting a module out of a monolith",
+            "summary": "Strangler fig, anti-corruption layers and data ownership.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 1
+          },
+          {
+            "title": "Choosing between sync and async communication",
+            "summary": "Latency, coupling and failure handling.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Writing an architecture decision record",
+            "summary": "Context, decision, consequences.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Architecture interview practice",
+        "description": "Questions and exercises.",
+        "level": "advanced",
+        "position": 7,
+        "topics": [
+          {
+            "title": "Top 30 design pattern interview questions",
+            "summary": "Questions with model answers and code.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 0
+          },
+          {
+            "title": "Low-level design round",
+            "summary": "Design a parking lot, elevator or library system with classes.",
+            "level": "advanced",
+            "estimated_minutes": 90,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Parking lot",
+                "level": "advanced",
+                "position": 0
+              },
+              {
+                "title": "Elevator system",
+                "level": "advanced",
+                "position": 1
+              },
+              {
+                "title": "Library management",
+                "level": "advanced",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "title": "Explaining trade-offs",
+            "summary": "How to justify a design choice in an interview.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "DevOps & cloud",
+    "description": "Ship and run software: Linux, Git workflows, Docker, CI/CD, cloud basics, Kubernetes, monitoring and the DevOps questions developers get asked.",
+    "level": "intermediate",
+    "position": 9,
+    "modules": [
+      {
+        "title": "Linux and the command line",
+        "description": "Daily tools for servers.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "Files, permissions and users",
+            "summary": "chmod, chown, sudo and the filesystem layout.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Processes and services",
+            "summary": "ps, top, kill, systemd and logs with journalctl.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Networking commands",
+            "summary": "curl, ss/netstat, dig, ping and traceroute.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Shell scripting basics",
+            "summary": "Variables, loops, conditionals and exit codes.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 3
+          },
+          {
+            "title": "SSH and keys",
+            "summary": "Key pairs, agent forwarding and hardening.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Docker",
+        "description": "Containers for development and production.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Containers vs virtual machines",
+            "summary": "Namespaces, cgroups and images.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 0
+          },
+          {
+            "title": "Writing Dockerfiles",
+            "summary": "Layers, caching, multi-stage builds and small images.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 1,
+            "subtopics": [
+              {
+                "title": "Multi-stage builds",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Layer caching",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Docker Compose",
+            "summary": "Running an app, database and queue together.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Volumes and networking",
+            "summary": "Persistent data and container networking.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          },
+          {
+            "title": "Container security",
+            "summary": "Non-root users, minimal base images and scanning.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "CI/CD",
+        "description": "Automating test and delivery.",
+        "level": "intermediate",
+        "position": 2,
+        "topics": [
+          {
+            "title": "CI pipeline basics",
+            "summary": "Build, lint, test and artifacts on every push.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "GitHub Actions",
+            "summary": "Workflows, jobs, matrices, caching and secrets.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 1
+          },
+          {
+            "title": "Deployment strategies",
+            "summary": "Rolling, blue-green and canary deployments.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Zero-downtime database migrations",
+            "summary": "Expand and contract migrations.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 3
+          },
+          {
+            "title": "Environment configuration and secrets",
+            "summary": "12-factor config and secret managers.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Cloud fundamentals",
+        "description": "Core cloud services (AWS as the example).",
+        "level": "intermediate",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Compute options",
+            "summary": "VMs (EC2), containers (ECS/Fargate) and functions (Lambda).",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Storage and databases",
+            "summary": "S3, EBS, RDS and managed caches.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Networking in the cloud",
+            "summary": "VPCs, subnets, security groups and load balancers.",
+            "level": "advanced",
+            "estimated_minutes": 35,
+            "position": 2
+          },
+          {
+            "title": "IAM and least privilege",
+            "summary": "Users, roles and policies.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          },
+          {
+            "title": "Cost awareness",
+            "summary": "What drives a cloud bill and how to control it.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Kubernetes basics",
+        "description": "Orchestration concepts developers need.",
+        "level": "advanced",
+        "position": 4,
+        "topics": [
+          {
+            "title": "Pods, deployments and services",
+            "summary": "The core objects and how traffic reaches a pod.",
+            "level": "advanced",
+            "estimated_minutes": 35,
+            "position": 0
+          },
+          {
+            "title": "ConfigMaps, secrets and probes",
+            "summary": "Configuration and health checks.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Scaling and rolling updates",
+            "summary": "Horizontal pod autoscaling and rollbacks.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Observability",
+        "description": "Knowing what production is doing.",
+        "level": "intermediate",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Logs, metrics and traces",
+            "summary": "The three pillars and what each answers.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Monitoring and alerting",
+            "summary": "SLIs, SLOs, error budgets and useful alerts.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Infrastructure as code",
+            "summary": "Terraform basics and why IaC matters.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Real-world DevOps problems",
+        "description": "Incidents and tasks from real teams.",
+        "level": "intermediate",
+        "position": 6,
+        "topics": [
+          {
+            "title": "Containerise a Laravel or Node app",
+            "summary": "Dockerfile, Compose and environment config from scratch.",
+            "level": "intermediate",
+            "estimated_minutes": 90,
+            "position": 0
+          },
+          {
+            "title": "Build a CI pipeline for this project",
+            "summary": "Lint, static analysis and tests on every pull request.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 1
+          },
+          {
+            "title": "Production is down: first 15 minutes",
+            "summary": "Triage, rollback, communicate and write a postmortem.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Disk full on a server",
+            "summary": "Find what fills it, clean safely and prevent it.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "DevOps interview practice",
+        "description": "Questions developers get asked about DevOps.",
+        "level": "intermediate",
+        "position": 7,
+        "topics": [
+          {
+            "title": "Top 30 DevOps interview questions for developers",
+            "summary": "Docker, CI/CD, Linux and cloud with model answers.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 0
+          },
+          {
+            "title": "Explain your deployment process",
+            "summary": "Walk through how your code reaches production.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Web security (OWASP)",
+    "description": "Build secure web applications: the OWASP Top 10, authentication, secure coding, security headers and the security questions in developer interviews.",
+    "level": "intermediate",
+    "position": 10,
+    "modules": [
+      {
+        "title": "Security fundamentals",
+        "description": "How attackers think and how defenders respond.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "CIA triad and threat modelling",
+            "summary": "Confidentiality, integrity, availability; STRIDE.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Defense in depth and least privilege",
+            "summary": "Layers of protection and minimal access.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 1
+          },
+          {
+            "title": "Hashing, encryption and encoding",
+            "summary": "The differences and when to use each.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "TLS and HTTPS",
+            "summary": "Certificates, handshakes and HSTS.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "OWASP Top 10",
+        "description": "The most critical web application risks.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Broken access control",
+            "summary": "IDOR, missing function-level checks and privilege escalation.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 0
+          },
+          {
+            "title": "Cryptographic failures",
+            "summary": "Weak algorithms, plaintext secrets and missing TLS.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Injection",
+            "summary": "SQL, NoSQL, command and LDAP injection.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 2,
+            "subtopics": [
+              {
+                "title": "SQL injection",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Command injection",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Insecure design",
+            "summary": "Security flaws that come from the design, not the code.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          },
+          {
+            "title": "Security misconfiguration",
+            "summary": "Debug mode, default credentials and open buckets.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 4
+          },
+          {
+            "title": "Vulnerable and outdated components",
+            "summary": "Dependency scanning and patching.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 5
+          },
+          {
+            "title": "Identification and authentication failures",
+            "summary": "Credential stuffing, weak sessions and MFA.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 6
+          },
+          {
+            "title": "Software and data integrity failures",
+            "summary": "Insecure deserialization and supply chain attacks.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 7
+          },
+          {
+            "title": "Logging and monitoring failures",
+            "summary": "Detecting attacks without logging secrets.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 8
+          },
+          {
+            "title": "Server-side request forgery (SSRF)",
+            "summary": "Fetching attacker-controlled URLs and cloud metadata.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 9
+          }
+        ]
+      },
+      {
+        "title": "Browser security",
+        "description": "Attacks that run in the user's browser.",
+        "level": "intermediate",
+        "position": 2,
+        "topics": [
+          {
+            "title": "Cross-site scripting (XSS)",
+            "summary": "Stored, reflected and DOM XSS; escaping and sanitizing.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 0
+          },
+          {
+            "title": "Cross-site request forgery (CSRF)",
+            "summary": "Tokens and SameSite cookies.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Security headers",
+            "summary": "CSP, X-Frame-Options, HSTS and Referrer-Policy.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Clickjacking and open redirects",
+            "summary": "Framing attacks and redirect validation.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Authentication and secrets",
+        "description": "Getting identity right.",
+        "level": "intermediate",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Password storage",
+            "summary": "bcrypt, argon2, salts and peppers.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 0
+          },
+          {
+            "title": "Multi-factor authentication",
+            "summary": "TOTP, WebAuthn/passkeys and recovery codes.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Session management",
+            "summary": "Fixation, rotation, expiry and secure cookies.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Managing secrets",
+            "summary": "Environment variables, vaults and key rotation.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Real-world security problems",
+        "description": "Find and fix vulnerabilities like you would at work.",
+        "level": "intermediate",
+        "position": 4,
+        "topics": [
+          {
+            "title": "Security code review checklist",
+            "summary": "What to look for when reviewing a pull request.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 0
+          },
+          {
+            "title": "Fix an IDOR in an API",
+            "summary": "Scope every query to the user and test it.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Responding to a leaked API key",
+            "summary": "Revoke, rotate, audit and prevent recurrence.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Secure file uploads",
+            "summary": "Validation, storage outside the web root and scanning.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Security interview practice",
+        "description": "Questions and exercises.",
+        "level": "intermediate",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Top 30 web security interview questions",
+            "summary": "OWASP-based questions with model answers.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 0
+          },
+          {
+            "title": "Spot the vulnerability",
+            "summary": "Short code snippets with a hidden security bug.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Software testing",
+    "description": "Write tests that catch bugs and enable refactoring: unit, integration and end-to-end testing, TDD, mocking and testing interview questions.",
+    "level": "intermediate",
+    "position": 11,
+    "modules": [
+      {
+        "title": "Testing fundamentals",
+        "description": "Why and what to test.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "The testing pyramid",
+            "summary": "Unit, integration and end-to-end tests and their costs.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 0
+          },
+          {
+            "title": "What makes a good test",
+            "summary": "Fast, isolated, repeatable, self-checking and readable.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 1
+          },
+          {
+            "title": "Arrange, act, assert",
+            "summary": "Structuring tests and naming them.",
+            "level": "beginner",
+            "estimated_minutes": 15,
+            "position": 2
+          },
+          {
+            "title": "Code coverage",
+            "summary": "What coverage tells you and what it does not.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Unit testing",
+        "description": "Testing small pieces in isolation.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Test doubles",
+            "summary": "Dummies, stubs, spies, mocks and fakes.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0,
+            "subtopics": [
+              {
+                "title": "Mocks vs stubs",
+                "level": "intermediate",
+                "position": 0
+              },
+              {
+                "title": "Fakes",
+                "level": "intermediate",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "title": "Testing pure logic",
+            "summary": "Table-driven tests and edge cases.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Designing for testability",
+            "summary": "Dependency injection and avoiding hidden globals.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Integration and API testing",
+        "description": "Testing pieces together.",
+        "level": "intermediate",
+        "position": 2,
+        "topics": [
+          {
+            "title": "Testing with a real database",
+            "summary": "Transactions, factories and test data.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "HTTP feature tests",
+            "summary": "Testing endpoints for success, validation and authorization.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Mocking external services",
+            "summary": "HTTP fakes, MSW and contract tests.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Frontend and end-to-end testing",
+        "description": "Testing what users see.",
+        "level": "intermediate",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Component testing",
+            "summary": "Testing Library: test behaviour, not implementation.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "End-to-end testing",
+            "summary": "Playwright or Cypress for critical user flows.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 1
+          },
+          {
+            "title": "Flaky tests",
+            "summary": "Causes (timing, shared state, order) and fixes.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "TDD and quality practices",
+        "description": "Workflows that keep code healthy.",
+        "level": "intermediate",
+        "position": 4,
+        "topics": [
+          {
+            "title": "Test-driven development",
+            "summary": "Red, green, refactor with a worked example.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 0
+          },
+          {
+            "title": "Testing legacy code",
+            "summary": "Characterization tests and seams.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Performance and load testing",
+            "summary": "k6 or JMeter basics and reading results.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Static analysis and linting",
+            "summary": "Catching bugs before tests run.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Real-world testing problems",
+        "description": "Situations from real projects.",
+        "level": "intermediate",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Adding tests to an untested module",
+            "summary": "Where to start and what to test first.",
+            "level": "intermediate",
+            "estimated_minutes": 40,
+            "position": 0
+          },
+          {
+            "title": "Reproducing a production bug with a test",
+            "summary": "Write the failing test, then fix.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Speeding up a slow test suite",
+            "summary": "Parallelism, database strategy and fewer E2E tests.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Testing interview practice",
+        "description": "Questions and exercises.",
+        "level": "intermediate",
+        "position": 6,
+        "topics": [
+          {
+            "title": "Top 25 testing interview questions",
+            "summary": "Questions with model answers.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 0
+          },
+          {
+            "title": "Write tests for this function",
+            "summary": "Exercise: cover edge cases for a given function.",
+            "level": "intermediate",
+            "estimated_minutes": 45,
+            "position": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Git & collaboration",
+    "description": "Use Git confidently and work well in a team: branching, rebasing, resolving conflicts, code review and recovering from mistakes.",
+    "level": "beginner",
+    "position": 12,
+    "modules": [
+      {
+        "title": "Git fundamentals",
+        "description": "How Git actually works.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "Commits, trees and the index",
+            "summary": "Snapshots, the staging area and HEAD.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Branches and merging",
+            "summary": "Fast-forward, three-way merges and merge commits.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Remotes",
+            "summary": "fetch, pull, push and tracking branches.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "Writing good commits",
+            "summary": "Small logical commits and Conventional Commits.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Intermediate Git",
+        "description": "Tools for a clean history.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Rebase vs merge",
+            "summary": "Linear history, interactive rebase and the golden rule.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Resolving merge conflicts",
+            "summary": "Reading conflict markers and choosing changes.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Cherry-pick and stash",
+            "summary": "Moving single commits and parking work.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "git bisect",
+            "summary": "Finding the commit that introduced a bug.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Recovering from mistakes",
+        "description": "Undoing things safely.",
+        "level": "intermediate",
+        "position": 2,
+        "topics": [
+          {
+            "title": "reset, revert and restore",
+            "summary": "Which to use and what each changes.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "The reflog",
+            "summary": "Recovering lost commits and branches.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 1
+          },
+          {
+            "title": "Removing a committed secret",
+            "summary": "Rotate first, then rewrite history if needed.",
+            "level": "advanced",
+            "estimated_minutes": 20,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Team workflows",
+        "description": "Working together on one codebase.",
+        "level": "intermediate",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Branching strategies",
+            "summary": "GitHub flow, Git flow and trunk-based development.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Pull requests and code review",
+            "summary": "Writing reviewable PRs and giving useful feedback.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Monorepos and versioning",
+            "summary": "Semantic versioning, tags and releases.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Git interview practice",
+        "description": "Questions and scenarios.",
+        "level": "beginner",
+        "position": 4,
+        "topics": [
+          {
+            "title": "Top 25 Git interview questions",
+            "summary": "Questions with model answers.",
+            "level": "beginner",
+            "estimated_minutes": 40,
+            "position": 0
+          },
+          {
+            "title": "Git scenarios",
+            "summary": "What would you do if you committed to the wrong branch, pushed a bug, lost work?",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "TypeScript interview preparation",
+    "description": "TypeScript for frontend and backend developers: the type system, generics, utility types, narrowing and TypeScript with React and Node.",
+    "level": "intermediate",
+    "position": 13,
+    "modules": [
+      {
+        "title": "TypeScript basics",
+        "description": "The foundations.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "Why TypeScript",
+            "summary": "Static typing, tooling and gradual adoption.",
+            "level": "beginner",
+            "estimated_minutes": 15,
+            "position": 0
+          },
+          {
+            "title": "Primitive and object types",
+            "summary": "Annotations, inference, arrays and tuples.",
+            "level": "beginner",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Interfaces vs type aliases",
+            "summary": "Differences and when to use each.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "Union and intersection types",
+            "summary": "Combining types.",
+            "level": "beginner",
+            "estimated_minutes": 20,
+            "position": 3
+          },
+          {
+            "title": "any, unknown and never",
+            "summary": "The top and bottom types and safe alternatives to any.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 4
+          }
+        ]
+      },
+      {
+        "title": "Narrowing and type safety",
+        "description": "Making the compiler work for you.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Type narrowing",
+            "summary": "typeof, instanceof, in and truthiness checks.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 0
+          },
+          {
+            "title": "Discriminated unions",
+            "summary": "Modelling states safely with a tag field.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Type guards and assertion functions",
+            "summary": "Custom guards and asserts.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Strict mode options",
+            "summary": "strictNullChecks, noImplicitAny and friends.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Generics",
+        "description": "Reusable, type-safe code.",
+        "level": "intermediate",
+        "position": 2,
+        "topics": [
+          {
+            "title": "Generic functions and types",
+            "summary": "Type parameters and inference.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Generic constraints",
+            "summary": "extends, keyof and default type parameters.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Generic React components and hooks",
+            "summary": "Typed lists, selects and data hooks.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Advanced types",
+        "description": "Type-level programming.",
+        "level": "advanced",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Utility types",
+            "summary": "Partial, Required, Pick, Omit, Record, ReturnType.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Mapped and conditional types",
+            "summary": "Transforming types and infer.",
+            "level": "advanced",
+            "estimated_minutes": 35,
+            "position": 1
+          },
+          {
+            "title": "Template literal types",
+            "summary": "Typed string patterns.",
+            "level": "advanced",
+            "estimated_minutes": 20,
+            "position": 2
+          },
+          {
+            "title": "Declaration files and module types",
+            "summary": ".d.ts files and typing third-party code.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "TypeScript in practice",
+        "description": "Using TypeScript in real projects.",
+        "level": "intermediate",
+        "position": 4,
+        "topics": [
+          {
+            "title": "Typing API responses",
+            "summary": "Shared types, runtime validation with Zod and type inference.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "TypeScript with Node.js",
+            "summary": "tsconfig, ESM and typing Express or Fastify handlers.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Migrating JavaScript to TypeScript",
+            "summary": "Incremental migration strategy.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "TypeScript interview practice",
+        "description": "Questions and exercises.",
+        "level": "intermediate",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Top 30 TypeScript interview questions",
+            "summary": "Questions with model answers.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 0
+          },
+          {
+            "title": "Type challenges",
+            "summary": "Implement utility types yourself (MyPick, MyReadonly, DeepPartial).",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "AI & LLM application development",
+    "description": "Build applications on large language models: prompting, structured output, RAG, tools and agents, evaluation, cost and safety.",
+    "level": "intermediate",
+    "position": 14,
+    "modules": [
+      {
+        "title": "LLM fundamentals",
+        "description": "How large language models work, for developers.",
+        "level": "beginner",
+        "position": 0,
+        "topics": [
+          {
+            "title": "How LLMs work",
+            "summary": "Tokens, context windows, next-token prediction and temperature.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Choosing a model",
+            "summary": "Capability, latency, cost, context size and hosted vs local.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Calling an LLM API",
+            "summary": "Messages, system prompts, streaming and errors.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Prompt engineering",
+        "description": "Getting reliable output.",
+        "level": "intermediate",
+        "position": 1,
+        "topics": [
+          {
+            "title": "Writing clear prompts",
+            "summary": "Context, instructions, examples and output format.",
+            "level": "beginner",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Structured output",
+            "summary": "JSON schemas and validating model output.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Few-shot and chain-of-thought",
+            "summary": "Examples and step-by-step reasoning.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 2
+          },
+          {
+            "title": "Prompt versioning and templates",
+            "summary": "Managing prompts like code.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Retrieval-augmented generation (RAG)",
+        "description": "Answering from your own data.",
+        "level": "advanced",
+        "position": 2,
+        "topics": [
+          {
+            "title": "Embeddings and vector search",
+            "summary": "Semantic similarity and vector databases.",
+            "level": "intermediate",
+            "estimated_minutes": 35,
+            "position": 0
+          },
+          {
+            "title": "Chunking and indexing documents",
+            "summary": "Chunk size, overlap and metadata.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 1
+          },
+          {
+            "title": "Building a RAG pipeline",
+            "summary": "Retrieve, rank, ground the answer and cite sources.",
+            "level": "advanced",
+            "estimated_minutes": 45,
+            "position": 2
+          },
+          {
+            "title": "Hybrid search and reranking",
+            "summary": "Combining keyword and vector search.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Tools and agents",
+        "description": "LLMs that take actions.",
+        "level": "advanced",
+        "position": 3,
+        "topics": [
+          {
+            "title": "Tool (function) calling",
+            "summary": "Defining tools and handling tool calls.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Agent loops",
+            "summary": "Plan, act, observe; limits and failure modes.",
+            "level": "advanced",
+            "estimated_minutes": 35,
+            "position": 1
+          },
+          {
+            "title": "Model Context Protocol (MCP)",
+            "summary": "Connecting models to tools and data in a standard way.",
+            "level": "advanced",
+            "estimated_minutes": 25,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "Quality, cost and safety",
+        "description": "Running LLM features in production.",
+        "level": "advanced",
+        "position": 4,
+        "topics": [
+          {
+            "title": "Evaluating LLM output",
+            "summary": "Test sets, LLM-as-judge and regression checks.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 0
+          },
+          {
+            "title": "Cost and latency",
+            "summary": "Token budgets, caching, smaller models and batching.",
+            "level": "intermediate",
+            "estimated_minutes": 25,
+            "position": 1
+          },
+          {
+            "title": "Prompt injection and safety",
+            "summary": "Untrusted input, data exfiltration and guardrails.",
+            "level": "advanced",
+            "estimated_minutes": 30,
+            "position": 2
+          },
+          {
+            "title": "Privacy and data handling",
+            "summary": "What you may send to a provider and retention.",
+            "level": "intermediate",
+            "estimated_minutes": 20,
+            "position": 3
+          }
+        ]
+      },
+      {
+        "title": "Real-world AI problems",
+        "description": "Features you may be asked to build.",
+        "level": "advanced",
+        "position": 5,
+        "topics": [
+          {
+            "title": "Build a document Q&A feature",
+            "summary": "RAG over your notes with citations.",
+            "level": "advanced",
+            "estimated_minutes": 90,
+            "position": 0
+          },
+          {
+            "title": "Generate quiz questions from a topic",
+            "summary": "Structured output, validation and human review.",
+            "level": "intermediate",
+            "estimated_minutes": 60,
+            "position": 1
+          },
+          {
+            "title": "Add an AI feature to an existing app",
+            "summary": "Where AI helps, where it does not, and fallbacks.",
+            "level": "intermediate",
+            "estimated_minutes": 30,
+            "position": 2
+          }
+        ]
+      },
+      {
+        "title": "AI engineering interview practice",
+        "description": "Questions and design rounds.",
+        "level": "intermediate",
+        "position": 6,
+        "topics": [
+          {
+            "title": "Top 25 LLM application interview questions",
+            "summary": "Questions with model answers.",
+            "level": "intermediate",
+            "estimated_minutes": 50,
+            "position": 0
+          },
+          {
+            "title": "Design an AI support assistant",
+            "summary": "System design round with RAG, tools, evaluation and safety.",
+            "level": "advanced",
+            "estimated_minutes": 60,
+            "position": 1
+          }
+        ]
+      }
+    ]
+  }
+]
