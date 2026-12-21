@@ -1,0 +1,36 @@
+<?php
+
+// Topics added to existing paths. 'parent' makes a subtopic. Existing titles are left alone.
+return [
+    'DSA interview preparation' => [
+        ['module' => 'Arrays and strings', 'title' => 'Trapping rain water', 'parent' => 'Two pointers', 'level' => 'advanced', 'minutes' => 30, 'summary' => 'Track the best wall on each side and move the lower one.'],
+        ['module' => 'Arrays and strings', 'title' => 'Merge intervals', 'level' => 'intermediate', 'minutes' => 30, 'summary' => 'Sort by start, then extend or append.'],
+        ['module' => 'Arrays and strings', 'title' => 'Cyclic sort and index marking', 'level' => 'advanced', 'minutes' => 30, 'summary' => 'Use the array itself as a hash table when values are 1..n.'],
+        ['module' => 'Arrays and strings', 'title' => 'Next permutation', 'level' => 'intermediate', 'minutes' => 25, 'summary' => 'Find the pivot, swap, and reverse the suffix.'],
+        ['module' => 'Arrays and strings', 'title' => 'Dutch national flag partitioning', 'level' => 'intermediate', 'minutes' => 20, 'summary' => 'Three-way partition in one pass.'],
+        ['module' => 'Arrays and strings', 'title' => 'String matching: KMP and rolling hash', 'level' => 'advanced', 'minutes' => 45, 'summary' => 'Linear-time substring search.'],
+        ['module' => 'Linked lists', 'title' => 'Copy a list with random pointers', 'level' => 'intermediate', 'minutes' => 25, 'summary' => 'Clone a structure with arbitrary links.'],
+        ['module' => 'Stacks and queues', 'title' => 'Expression evaluation', 'level' => 'advanced', 'minutes' => 35, 'summary' => 'Operator precedence and parentheses with a stack.'],
+        ['module' => 'Searching and sorting', 'title' => 'Binary search on the answer', 'level' => 'advanced', 'minutes' => 40, 'summary' => 'Search a range of answers with a yes/no feasibility check.'],
+        ['module' => 'Searching and sorting', 'title' => 'Quickselect', 'level' => 'advanced', 'minutes' => 30, 'summary' => 'Kth element in O(n) on average.'],
+        ['module' => 'Searching and sorting', 'title' => 'Median of two sorted arrays', 'level' => 'advanced', 'minutes' => 40, 'summary' => 'Binary search for a partition.'],
+        ['module' => 'Trees', 'title' => 'Lowest common ancestor', 'level' => 'intermediate', 'minutes' => 25, 'summary' => 'The first node that sees both targets.'],
+        ['module' => 'Trees', 'title' => 'Serialize and rebuild trees', 'level' => 'advanced', 'minutes' => 40, 'summary' => 'Preorder with null markers; build from two traversals.'],
+        ['module' => 'Trees', 'title' => 'Tree paths and diameter', 'level' => 'advanced', 'minutes' => 35, 'summary' => 'Return one branch upward, record both branches.'],
+        ['module' => 'Trees', 'title' => 'Segment and Fenwick trees', 'level' => 'advanced', 'minutes' => 50, 'summary' => 'Range queries with updates in O(log n).'],
+        ['module' => 'Graphs', 'title' => 'Grid traversal and multi-source BFS', 'level' => 'intermediate', 'minutes' => 40, 'summary' => 'Treat cells as nodes and start from every source at once.'],
+        ['module' => 'Graphs', 'title' => 'State-space search and 0-1 BFS', 'level' => 'advanced', 'minutes' => 45, 'summary' => 'Model the state, then pick the right search.'],
+        ['module' => 'Graphs', 'title' => 'Bridges and articulation points', 'level' => 'advanced', 'minutes' => 45, 'summary' => 'Low-link values with one DFS.'],
+        ['module' => 'Dynamic programming', 'title' => 'Longest increasing subsequence', 'level' => 'advanced', 'minutes' => 40, 'summary' => 'O(n²) DP and the O(n log n) tails method.'],
+        ['module' => 'Dynamic programming', 'title' => 'Edit distance', 'level' => 'advanced', 'minutes' => 35, 'summary' => 'Insert, delete and replace on two strings.'],
+        ['module' => 'Dynamic programming', 'title' => 'State machine DP', 'level' => 'advanced', 'minutes' => 35, 'summary' => 'Stock trading and other problems with modes.'],
+        ['module' => 'Dynamic programming', 'title' => 'Interval DP', 'level' => 'advanced', 'minutes' => 45, 'summary' => 'Choose the last action inside a range.'],
+        ['module' => 'Dynamic programming', 'title' => 'DP on trees', 'level' => 'advanced', 'minutes' => 35, 'summary' => 'Return several states from each subtree.'],
+        ['module' => 'Dynamic programming', 'title' => 'Bitmask DP', 'level' => 'advanced', 'minutes' => 45, 'summary' => 'Encode a small set of used items as an integer.'],
+        ['module' => 'Greedy and bit manipulation', 'title' => 'Interval scheduling', 'level' => 'intermediate', 'minutes' => 30, 'summary' => 'Meeting rooms and maximum non-overlapping intervals.'],
+        ['module' => 'Data structure design', 'title' => 'LFU cache', 'level' => 'advanced', 'minutes' => 50, 'summary' => 'Frequency buckets with O(1) operations.'],
+        ['module' => 'Data structure design', 'title' => 'Randomized set', 'level' => 'intermediate', 'minutes' => 25, 'summary' => 'Array plus hash map, with swap-and-pop.'],
+        ['module' => 'Data structure design', 'title' => 'Versioned key-value store', 'level' => 'intermediate', 'minutes' => 30, 'summary' => 'Sorted history per key and binary search.'],
+        ['module' => 'Data structure design', 'title' => 'Iterators', 'level' => 'intermediate', 'minutes' => 30, 'summary' => 'Lazy traversal with an explicit stack.'],
+    ],
+];

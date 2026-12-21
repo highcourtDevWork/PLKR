@@ -26,6 +26,6 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        $this->call(LearningPathSeeder::class);
+        $this->call([LearningPathSeeder::class, InterviewBankSeeder::class]);
     }
 }

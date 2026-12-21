@@ -33,6 +33,7 @@ composer run dev            # API on :8000 and the queue worker
 | `SystemContentSeeder`, `SystemQuestionSeeder` | The read-only "Laravel Fundamentals" path and its 25 questions |
 | `DatabaseSeeder` | A development login: `test@example.com` / `password` |
 | `LearningPathSeeder` | 15 editable paths (117 modules, 645 topics, 5 questions) for every user in the database |
+| `InterviewBankSeeder` | 29 more DSA topics and 110 interview questions with answers (85 DSA, 25 system design), in those paths |
 
 ## 4. Frontend
 In a second terminal:
@@ -47,8 +48,9 @@ Open **http://localhost:5173** (not 127.0.0.1, or sign-in fails). If you use ano
 Register in the app, then copy the paths into the new account:
 ```bash
 php artisan db:seed --class=LearningPathSeeder
+php artisan db:seed --class=InterviewBankSeeder
 ```
-It is safe to run again: a path the user already has, or has deleted, is skipped by title.
+Both are safe to run again: anything the user already has, or has deleted, is skipped by its title or question text. Rewording a seeded question makes the next run add the original again.
 
 ## What is not copied
 The repository is public, so accounts, passwords, sessions, API keys, progress, weekend plans, interviews and AI history are not in it. The seeder is a snapshot: later edits on one machine do not reach the other until `backend/database/seeders/data/learning_paths.json` is updated and pushed.
