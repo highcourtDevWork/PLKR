@@ -140,6 +140,18 @@ it('carries over last week\'s unfinished topics and adds weak topics to the prac
     expect($plan['topics'][1]['question_count'])->toBe(2);
 });
 
+it('carries over only the topics of the chosen focus paths', function () {
+    [$earlier] = pathWithTopics([60], $this->user);
+    [$path, [$t1, $t2]] = pathWithTopics([90, 90], $this->user);
+
+    $this->travelTo(CarbonImmutable::parse('2026-12-05 10:00', 'Asia/Kolkata')); // the week before
+    planWeek([$earlier->id]);
+
+    $this->travelTo(CarbonImmutable::parse('2026-12-12 10:00', 'Asia/Kolkata'));
+
+    expect(collect(planWeek([$path->id])['topics'])->pluck('topic_id')->all())->toBe([$t1->id, $t2->id]);
+});
+
 it('starts a timed weekly assessment from the plan topics and their subtopics', function () {
     [$path, [$t1]] = pathWithTopics([60], $this->user);
     $sub = Topic::factory()->childOf($t1)->create();

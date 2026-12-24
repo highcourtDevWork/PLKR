@@ -21,7 +21,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 /**
  * Builds the plan for the user's current week from their focus paths:
- * learning days get last week's unfinished topics, then the next topics of each path (in-progress first,
+ * learning days get these paths' unfinished topics of last week, then the next topics of each path (in-progress first,
  * paths interleaved) up to the study time; the practice day gets the weakest recently practised topics.
  * Plans hold top-level topics; their subtopics are studied with them.
  */
@@ -64,7 +64,7 @@ class WeeklyPlanner
             return true;
         };
 
-        foreach ($this->carryOver($user, $calendar) as $topic) {
+        foreach ($this->carryOver($user, $calendar, $pathIds) as $topic) {
             if (! $completed->has($topic->id)) {
                 $add($topic, PlanReason::CarryOver);
             }
@@ -185,11 +185,12 @@ class WeeklyPlanner
     }
 
     /**
-     * Learning topics of the most recent earlier plan, in plan order (live topics only).
+     * Learning topics of the most recent earlier plan that belong to the chosen paths, in plan order (live topics only).
      *
+     * @param  list<int>  $pathIds
      * @return Collection<int, Topic>
      */
-    private function carryOver(User $user, WeekCalendar $calendar): Collection
+    private function carryOver(User $user, WeekCalendar $calendar, array $pathIds): Collection
     {
         $previous = $user->weeklyPlans()
             ->whereDate('week_start', '<', $calendar->weekStart())
@@ -201,7 +202,7 @@ class WeeklyPlanner
 
         $ids = $previous->planTopics()->where('day', PlanDay::Learn)->pluck('topic_id');
         $topics = Topic::whereIn('id', $ids)
-            ->whereHas('module.learningPath', fn ($q) => $q->visibleTo($user))
+            ->whereHas('module', fn ($q) => $q->whereIn('learning_path_id', $pathIds))
             ->get()
             ->keyBy('id');
 

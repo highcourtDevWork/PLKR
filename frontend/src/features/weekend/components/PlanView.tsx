@@ -218,7 +218,7 @@ export function PlanView({ plan }: { plan: WeeklyPlan }) {
       <ConfirmDialog
         open={confirm === 'finish'}
         title="Finish this week?"
-        message="Your report is written from what you completed and scored. Unfinished topics move to next weekend's plan."
+        message="Your report is written from what you completed and scored. Unfinished topics come first in your next plan when you choose their path again."
         confirmLabel="Finish week"
         confirmVariant="primary"
         loading={complete.isPending}

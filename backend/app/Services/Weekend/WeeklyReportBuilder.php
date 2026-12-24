@@ -130,7 +130,7 @@ class WeeklyReportBuilder
         $out = [];
         foreach ($topics as $t) {
             if ($t['day'] === PlanDay::Learn->value && ! $t['completed']) {
-                $out[] = ['type' => 'carry_over', 'topic_id' => $t['topic_id'], 'text' => "Finish “{$t['title']}” next weekend. It moves into your next plan."];
+                $out[] = ['type' => 'carry_over', 'topic_id' => $t['topic_id'], 'text' => "Finish “{$t['title']}” next weekend. It comes first in your next plan when you choose its path again."];
             }
         }
         foreach ($weak as $w) {
