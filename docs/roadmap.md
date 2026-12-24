@@ -24,6 +24,18 @@ Each phase follows the per-phase checklist in `CLAUDE.md` and ends with: tests g
 | **11** | Weekend Sprint (**built**, [api/weekend.md](api/weekend.md)) | WEEK (+ B, F, D, PROG) | weekly_plans, weekly_plan_topics; users.study_weekdays, users.study_minutes_per_day | Study days in settings; weekly plan from 1–3 focus paths (learning days: carry-over, in-progress, next topics within the study time; practice day: weak topics); 20-question 30-minute weekly assessment over the plan's topics; report with weak topics and recommendations; optional AI coach summary; week history | One plan per user and local week (unique, 409); assessment draws only from the plan's topics and subtopics; report is a snapshot |
 | **10** | Assistant+ & assessments | I, A | (none new) | KB Q&A with citations; knowledge-gap report per path; Feynman evaluation; periodic comprehensive assessment suggestions; performance and security pass; Playwright E2E for core flows | Prompt-injection test: note text can't change assistant instructions |
 
+## Built-in AI weekend roadmap (seeded content, 2026-12-24)
+A read-only learning path for every user, seeded by `AiRoadmapSeeder` from `backend/database/seeders/data/ai_roadmap/` (one file per phase). It replaces the older path "AI & LLM application development". Every weekend is one module of 180 minutes, which is one learning day of the weekly plan: two lessons with an exercise (45 each), one build for the project "AI Help Desk" (75) and a milestone with a progress check (15). Its 288 questions feed the weekly assessment, quizzes and mock interviews.
+
+| Weekends | Phase | Content |
+|---|---|---|
+| 1–4 | Foundations | AI terms, tokens and cost, vectors, a little Python, classic machine learning, neural networks and transformers |
+| 5–8 | LLM applications | LLM APIs in Laravel, prompt engineering, structured output, chat with memory and streaming |
+| 9–12 | Search and RAG | Embeddings, preparing documents, RAG with sources, hybrid search and evaluation |
+| 13–16 | Agents and tools | Tool calling, agents with approval, MCP, workflows and frameworks |
+| 17–20 | Images, speech and own models | Vision and image generation, speech, local models, fine-tuning |
+| 21–24 | Production | Tests and evaluation, security and privacy, cost and monitoring, deployment and portfolio |
+
 ## Sizing (rough, one developer working with Claude)
 Phase 0: 1–2 days · Phases 1–3: 2–3 days each · Phase 4: 3–4 days · Phase 5: 3 days · Phase 6: 2–3 days · Phase 7: 3–4 days · Phases 8–10: 3–5 days each.
 

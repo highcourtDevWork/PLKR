@@ -13,6 +13,7 @@ Status: **Approved 2026-11-27** · Source spec: [requirements.md](requirements.m
 6. **Weekend learning cycle.** LearnOS is built around using Saturdays and Sundays to learn work-related skills and to measure progress every week (see §2a).
 7. Feature work resumes on the **Laravel PHP** backend. The Laravel Rust port ([rust-port.md](rust-port.md)) stays paused.
 8. Next, in order: missing technology paths (seeded content), **Weekend Sprint** (Phase 11), then interview prep (Phase 8).
+9. **AI weekend roadmap** (2026-12-24): a built-in path of 24 weekends with 3 hours each, from the basics of AI to an application in production ([roadmap.md](roadmap.md)). A weekly plan carries over unfinished topics only from the chosen focus paths, so a path that is chosen alone gets the whole learning time.
 
 ## 1. Problem
 
