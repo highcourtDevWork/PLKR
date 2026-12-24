@@ -78,6 +78,7 @@ The export of your account is `backend/storage/app/private/learnos-export.sql`. 
 5. Optional built-in content (the "Laravel Fundamentals" path and its 25 questions), from Cloud's command runner:
    `php artisan db:seed --class=SystemContentSeeder --force` then `php artisan db:seed --class=SystemQuestionSeeder --force`
 6. The English module needs its content: `php artisan db:seed --class=EnglishContentSeeder --force`
+7. The AI weekend roadmap: `php artisan db:seed --class=AiRoadmapSeeder --force`. Run it again after a release that changes the roadmap; progress stays.
 
 ## 3. Frontend on Vercel
 1. In `frontend/vercel.json`, replace both `REPLACE-WITH-LARAVEL-CLOUD-DOMAIN` with your `<app>.laravel.cloud` host, commit and push.

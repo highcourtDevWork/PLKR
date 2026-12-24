@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([SystemContentSeeder::class, SystemQuestionSeeder::class, EnglishContentSeeder::class]);
+        $this->call([SystemContentSeeder::class, SystemQuestionSeeder::class, EnglishContentSeeder::class, AiRoadmapSeeder::class]);
 
         // User::factory(10)->create();
 

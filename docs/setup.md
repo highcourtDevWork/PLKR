@@ -32,8 +32,9 @@ composer run dev            # API on :8000 and the queue worker
 |---|---|
 | `SystemContentSeeder`, `SystemQuestionSeeder` | The read-only "Laravel Fundamentals" path and its 25 questions |
 | `EnglishContentSeeder` | 100 words, 35 practice prompts, and the read-only path "English for software developers" with 34 questions |
+| `AiRoadmapSeeder` | The read-only path "AI weekend roadmap": 24 weekends with 96 topics (lessons, exercises, projects, milestones) and 288 questions |
 | `DatabaseSeeder` | A development login: `test@example.com` / `password` |
-| `LearningPathSeeder` | 15 editable paths (117 modules, 645 topics, 5 questions) for every user in the database |
+| `LearningPathSeeder` | 14 editable paths (110 modules, 622 topics, 5 questions) for every user in the database |
 | `InterviewBankSeeder` | 29 more DSA topics and 110 interview questions with answers (85 DSA, 25 system design), in those paths |
 
 ## 4. Frontend
@@ -52,6 +53,14 @@ php artisan db:seed --class=LearningPathSeeder
 php artisan db:seed --class=InterviewBankSeeder
 ```
 Both are safe to run again: anything the user already has, or has deleted, is skipped by its title or question text. Rewording a seeded question makes the next run add the original again.
+
+## 6. Get new built-in content after a pull
+```bash
+php artisan migrate
+php artisan db:seed --class=EnglishContentSeeder
+php artisan db:seed --class=AiRoadmapSeeder
+```
+Both seeders are safe to run again. `AiRoadmapSeeder` updates the roadmap in place, so progress, notes and quiz results stay. Its first run also removes the older path "AI & LLM application development" from accounts that never used it (a soft delete, so it can be restored in the database). To change the roadmap, edit the files in `backend/database/seeders/data/ai_roadmap/` and run the seeder again.
 
 ## What is not copied
 The repository is public, so accounts, passwords, sessions, API keys, progress, weekend plans, interviews and AI history are not in it. The seeder is a snapshot: later edits on one machine do not reach the other until `backend/database/seeders/data/learning_paths.json` is updated and pushed.
